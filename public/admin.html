@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f6f7">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Studio admin — The Kormla Kay Studios</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/assets/fonts/newsreader-regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/admin.js" defer></script>
+  </head>
+  <body class="admin-page">
+    <a class="skip-link" href="#admin-main">Skip to admin content</a>
+    <header class="admin-header">
+      <a class="wordmark" href="/" aria-label="Return to the public website">
+        <span class="wordmark-mark" aria-hidden="true">KK</span>
+        <span>The Kormla Kay Studios</span>
+      </a>
+      <a class="admin-back-link" href="/">View the website</a>
+    </header>
+    <main class="admin-main" id="admin-main">
+      <div class="admin-title">
+        <h1>Studio admin</h1>
+        <p>Update package prices, booking contact details and portfolio images.</p>
+      </div>
+
+      <section class="admin-panel login-panel" id="login-panel" aria-labelledby="login-title">
+        <h2 id="login-title">Sign in to manage the site</h2>
+        <form id="login-form">
+          <label for="admin-password">Admin password</label>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="button admin-button" type="submit">Sign in</button>
+        </form>
+        <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+      </section>
+
+      <div id="admin-tools" hidden>
+        <div class="admin-toolbar">
+          <p>Changes are saved to this site’s content file.</p>
+          <button class="button button-outline" id="logout-button" type="button">Sign out</button>
+        </div>
+
+        <section class="admin-panel" aria-labelledby="settings-title">
+          <h2 id="settings-title">Studio details</h2>
+          <form id="settings-form" class="admin-form">
+            <div class="field">
+              <label for="studio-name-input">Studio name</label>
+              <input id="studio-name-input" name="studioName" type="text" minlength="2" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label for="whatsapp-number">WhatsApp number</label>
+              <input id="whatsapp-number" name="whatsappNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="+233 20 000 0000">
+              <p class="field-help">Include the country code. Spaces and a leading plus are fine.</p>
+            </div>
+            <button class="button admin-button" type="submit">Save studio details</button>
+            <p class="form-message" id="settings-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="admin-panel" aria-labelledby="prices-title">
+          <h2 id="prices-title">Service prices and add-ons</h2>
+          <p class="admin-intro">Update package rates and optional add-on prices. Package inclusions and duration labels remain as supplied.</p>
+          <form id="prices-form">
+            <div id="price-editor"></div>
+            <div id="addon-editor"></div>
+            <button class="button admin-button" type="submit">Save all prices</button>
+            <p class="form-message" id="prices-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="admin-panel" aria-labelledby="upload-title">
+          <h2 id="upload-title">Add portfolio images</h2>
+          <p class="admin-intro">Use JPEG, PNG or WebP images up to 12 MB. Add a useful title and descriptive alt text for accessibility.</p>
+          <form id="image-form" class="admin-form">
+            <div class="field">
+              <label for="image-file">Image file</label>
+              <input id="image-file" name="image" type="file" accept="image/jpeg,image/png,image/webp" required>
+            </div>
+            <div class="field">
+              <label for="image-title">Image title</label>
+              <input id="image-title" name="title" type="text" minlength="2" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="image-alt">Describe what is in the image</label>
+              <textarea id="image-alt" name="alt" rows="3" minlength="5" maxlength="250" required></textarea>
+            </div>
+            <div class="field">
+              <label for="image-category">Portfolio category</label>
+              <select id="image-category" name="category" required>
+                <option value="event">Events</option>
+                <option value="corporate">Corporate</option>
+                <option value="portrait">Portraits</option>
+              </select>
+            </div>
+            <label class="checkbox-field">
+              <input name="featured" type="checkbox">
+              <span>Feature this image on the home page</span>
+            </label>
+            <button class="button admin-button" type="submit">Upload image</button>
+            <p class="form-message" id="image-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="admin-panel" aria-labelledby="uploaded-title">
+          <h2 id="uploaded-title">Portfolio library</h2>
+          <div class="admin-gallery" id="admin-gallery">
+            <p class="empty-message">No portfolio images have been uploaded.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="admin-footer">
+      <a href="/terms.html">Review the draft terms and conditions</a>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "kormla-kay-studios",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio and booking site for The Kormla Kay Studios",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.2"
+  }
+}

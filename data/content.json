@@ -1,0 +1,356 @@
+{
+  "settings": {
+    "studioName": "The Kormla Kay Studios",
+    "whatsappNumber": "233551448454"
+  },
+  "services": [
+    {
+      "id": "videography",
+      "title": "Videography",
+      "intro": "Event films shaped around the people, speeches and small moments that make a day yours.",
+      "packages": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "rates": [
+            {
+              "label": "1 day",
+              "amount": 3000
+            },
+            {
+              "label": "2 days",
+              "amount": 5500
+            }
+          ],
+          "inclusions": [
+            "2-minute trailer video",
+            "60-minute event documentary",
+            "1 videographer"
+          ]
+        },
+        {
+          "id": "premium",
+          "name": "Premium",
+          "rates": [
+            {
+              "label": "1 day",
+              "amount": 5500
+            },
+            {
+              "label": "2 days",
+              "amount": 9500
+            }
+          ],
+          "inclusions": [
+            "2-minute trailer video",
+            "90-minute event documentary",
+            "Pendrive",
+            "2 videographers"
+          ]
+        },
+        {
+          "id": "vip",
+          "name": "VIP",
+          "rates": [
+            {
+              "label": "1 day",
+              "amount": 8000
+            },
+            {
+              "label": "2 days",
+              "amount": 15700
+            }
+          ],
+          "inclusions": [
+            "Two 2–3 minute trailer videos",
+            "120-minute event documentary",
+            "Pendrive",
+            "3 videographers and a sound engineer",
+            "Short interviews",
+            "5–10 reels for Instagram, TikTok and other social platforms"
+          ]
+        }
+      ],
+      "addOns": [
+        {
+          "label": "Drone coverage",
+          "price": "GH₵2,500 per day"
+        }
+      ],
+      "notes": [
+        "High-definition videos, digital download and a USB drive with all footage (trailer and documentary videos).",
+        "Transportation is included within Accra."
+      ],
+      "styles": [
+        "Cinematic",
+        "Documentary",
+        "Storytelling"
+      ]
+    },
+    {
+      "id": "video-photography",
+      "title": "Videography + Photography",
+      "intro": "A combined event package for a moving record and a set of finished photographs.",
+      "packages": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "rates": [
+            {
+              "label": "1 day",
+              "amount": 6000
+            },
+            {
+              "label": "2 days",
+              "amount": 11500
+            }
+          ],
+          "inclusions": [
+            "150+ soft-copy images",
+            "5 retouched images",
+            "2-minute trailer video",
+            "30-minute documentary video",
+            "1 videographer"
+          ]
+        },
+        {
+          "id": "premium",
+          "name": "Premium",
+          "rates": [
+            {
+              "label": "1 day",
+              "amount": 10500
+            },
+            {
+              "label": "2 days",
+              "amount": 20000
+            }
+          ],
+          "inclusions": [
+            "2 A3 picture frames",
+            "200+ soft-copy images",
+            "10 retouched images",
+            "30 hard-copy images",
+            "1 photobook",
+            "3-minute trailer video",
+            "60-minute documentary video",
+            "2 videographers and photographers"
+          ]
+        },
+        {
+          "id": "vip",
+          "name": "VIP",
+          "rates": [
+            {
+              "label": "1 day",
+              "amount": 15500
+            },
+            {
+              "label": "2 days",
+              "amount": 30000
+            }
+          ],
+          "inclusions": [
+            "3 A3 picture frames",
+            "400+ soft-copy images",
+            "15 retouched images",
+            "1 photobook",
+            "3-minute trailer video",
+            "2 social media reels",
+            "2-hour documentary video",
+            "Drone coverage",
+            "3 videographers and photographers, plus 1 sound engineer"
+          ]
+        }
+      ],
+      "addOns": [
+        {
+          "label": "Drone coverage",
+          "price": "GH₵2,000 per day"
+        },
+        {
+          "label": "Raw, unedited footage",
+          "price": "30% of package cost"
+        },
+        {
+          "label": "Express delivery (3 business days)",
+          "price": "60% of package cost"
+        },
+        {
+          "label": "Urgent delivery (48 hours)",
+          "price": "80% of package cost"
+        }
+      ],
+      "notes": [
+        "The trailer is delivered digitally on WhatsApp and on a pendrive, together with the full documentary and edited images.",
+        "Events outside Accra incur an additional cost.",
+        "A non-refundable 50% commitment is required at least one week before the event to secure a booking."
+      ]
+    },
+    {
+      "id": "corporate-video-photography",
+      "title": "Corporate Video + Photography",
+      "intro": "Coverage for corporate events, with photography and a finished film in one package.",
+      "packages": [
+        {
+          "id": "essentials",
+          "name": "Essentials",
+          "rates": [
+            {
+              "label": "Up to 2 hours",
+              "amount": 6000
+            }
+          ],
+          "inclusions": [
+            "150+ soft-copy images",
+            "2–3 minute highlight video",
+            "30-minute video",
+            "2 camera angles"
+          ]
+        },
+        {
+          "id": "premium",
+          "name": "Premium",
+          "rates": [
+            {
+              "label": "Up to 2 hours",
+              "amount": 11000
+            }
+          ],
+          "inclusions": [
+            "200+ soft-copy images",
+            "3-minute highlight video",
+            "Drone coverage",
+            "60-minute video",
+            "3 camera angles"
+          ]
+        },
+        {
+          "id": "vip",
+          "name": "VIP",
+          "rates": [
+            {
+              "label": "Up to 2 hours",
+              "amount": 16000
+            }
+          ],
+          "inclusions": [
+            "400+ soft-copy images",
+            "Drone coverage",
+            "5-minute highlight video",
+            "2 social media reels",
+            "2-hour documentary video",
+            "Talking-head interviews",
+            "4 camera angles"
+          ]
+        }
+      ],
+      "addOns": [
+        {
+          "label": "Additional coverage",
+          "price": "10% of package cost per hour"
+        },
+        {
+          "label": "Raw, unedited camera footage",
+          "price": "30% of package cost"
+        },
+        {
+          "label": "Express delivery (3 business days)",
+          "price": "30% of package cost"
+        },
+        {
+          "label": "Urgent delivery (48 hours)",
+          "price": "80% of package cost"
+        }
+      ],
+      "notes": [
+        "The trailer is delivered digitally on WhatsApp and on a pendrive, together with the documentary and edited images.",
+        "Events outside Accra incur an additional cost.",
+        "Raw footage is delivered on a client-provided storage device after purchase.",
+        "A non-refundable 50% commitment is required at least one week before the event. The balance is due before delivery of edited files."
+      ]
+    },
+    {
+      "id": "corporate-videography",
+      "title": "Corporate Videography",
+      "intro": "Multi-camera coverage for company events, presentations and interviews.",
+      "packages": [
+        {
+          "id": "essentials",
+          "name": "Essentials",
+          "rates": [
+            {
+              "label": "Up to 2 hours",
+              "amount": 4000
+            }
+          ],
+          "inclusions": [
+            "2–3 minute highlight video",
+            "30-minute video",
+            "2 camera angles"
+          ]
+        },
+        {
+          "id": "premium",
+          "name": "Premium",
+          "rates": [
+            {
+              "label": "Up to 2 hours",
+              "amount": 7000
+            }
+          ],
+          "inclusions": [
+            "200+ soft-copy images",
+            "3-minute highlight video",
+            "Drone coverage",
+            "60-minute video",
+            "3 camera angles"
+          ]
+        },
+        {
+          "id": "vip",
+          "name": "VIP",
+          "rates": [
+            {
+              "label": "Up to 2 hours",
+              "amount": 9000
+            }
+          ],
+          "inclusions": [
+            "Drone coverage",
+            "5-minute highlight video",
+            "2 social media reels",
+            "2-hour documentary video",
+            "Talking-head interviews",
+            "4 camera angles"
+          ]
+        }
+      ],
+      "addOns": [
+        {
+          "label": "Additional coverage",
+          "price": "10% of package cost per hour"
+        },
+        {
+          "label": "Raw, unedited camera footage",
+          "price": "30% of package cost"
+        },
+        {
+          "label": "Express delivery (3 business days)",
+          "price": "30% of package cost"
+        },
+        {
+          "label": "Urgent delivery (48 hours)",
+          "price": "80% of package cost"
+        }
+      ],
+      "notes": [
+        "The trailer is delivered digitally on WhatsApp and on a pendrive, together with the documentary and edited images.",
+        "Events outside Accra incur an additional cost.",
+        "Raw footage is delivered on a client-provided storage device after purchase.",
+        "A non-refundable 50% commitment is required at least one week before the event. The balance is due before delivery of edited files."
+      ]
+    }
+  ],
+  "portfolio": []
+}
