@@ -356,6 +356,19 @@ async function createApp(options = {}) {
   return app;
 }
 
+let serverlessApp;
+
+async function requestHandler(request, response) {
+  if (!serverlessApp) {
+    serverlessApp = createApp().catch((error) => {
+      serverlessApp = null;
+      throw error;
+    });
+  }
+  const app = await serverlessApp;
+  return app(request, response);
+}
+
 if (require.main === module) {
   const password = process.env.ADMIN_PASSWORD || "";
   if (password.length < 16) {
@@ -374,10 +387,10 @@ if (require.main === module) {
   }
 }
 
-module.exports = {
+module.exports = Object.assign(requestHandler, {
   createApp,
   imageExtension,
   normalizeWhatsAppNumber,
   safeEqual,
   validatePriceUpdate
-};
+});

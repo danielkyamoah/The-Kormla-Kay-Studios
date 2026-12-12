@@ -1,17 +1,35 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
+const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
+const server = require("../server");
 const {
   createApp,
   imageExtension,
   normalizeWhatsAppNumber,
   safeEqual,
   validatePriceUpdate
-} = require("../server");
+} = server;
 
 const contentPath = path.join(__dirname, "..", "data", "content.json");
+
+test("exports an HTTP handler and keeps the test helpers available", async (t) => {
+  assert.equal(typeof server, "function");
+  assert.equal(typeof server.createApp, "function");
+  const httpServer = http.createServer(server);
+  httpServer.listen(0);
+  await new Promise((resolve) => httpServer.once("listening", resolve));
+  t.after(() => new Promise((resolve, reject) => {
+    httpServer.close((error) => error ? reject(error) : resolve());
+  }));
+
+  const { port } = httpServer.address();
+  const response = await fetch(`http://127.0.0.1:${port}/api/content`);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).settings.studioName, "The Kormla Kay Studios");
+});
 
 test("price updates keep package structure and reject invalid amounts", async () => {
   const content = JSON.parse(await fs.readFile(contentPath, "utf8"));

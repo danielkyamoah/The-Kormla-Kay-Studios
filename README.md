@@ -26,6 +26,6 @@ The site currently has no client testimonials or portfolio photographs. Add genu
 
 ## Deployment
 
-Deploy behind HTTPS and set `ADMIN_PASSWORD` in the hosting provider’s secret/environment settings. The app writes to `data/content.json` and `public/uploads`, so the host must provide persistent writable storage for both paths. Some serverless hosts use temporary filesystems; those need a persistent volume or object-storage adapter before use. The admin session is held in server memory and ends when the server restarts.
+`server.js` exports an HTTP handler for serverless runtimes such as Vercel and still starts a listener when run locally. This handler export only fixes the hosting runtime contract; the current admin is not ready for serverless production use. It writes to `data/content.json` and `public/uploads`, and stores sessions in process memory. Serverless filesystems and process memory are not reliable persistent storage. The planned Supabase Auth, database, and Storage integration must replace these before enabling admin updates and uploads in production.
 
 `npm test` runs the focused validation and admin API tests.
