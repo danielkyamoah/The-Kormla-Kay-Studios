@@ -3,6 +3,31 @@ const featuredWork = document.querySelector("#featured-work");
 const portfolioGrid = document.querySelector("#portfolio-grid");
 const portfolioFilters = document.querySelector("#portfolio-filters");
 const portfolioCount = document.querySelector("#portfolio-count");
+const menuToggle = document.querySelector("#menu-toggle");
+const mainNav = document.querySelector("#main-nav");
+
+if (menuToggle && mainNav) {
+  const setMenuOpen = (isOpen) => {
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+    mainNav.classList.toggle("is-open", isOpen);
+  };
+
+  menuToggle.addEventListener("click", () => {
+    setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+  });
+  mainNav.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setMenuOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    setMenuOpen(false);
+    menuToggle.focus();
+  });
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 620) setMenuOpen(false);
+  });
+}
 
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   "&": "&amp;",
@@ -109,6 +134,7 @@ function renderFilters(images) {
       item.setAttribute("aria-pressed", String(active));
     });
     renderImages(images, button.dataset.category);
+    observeReveals(portfolioGrid);
   });
 }
 
@@ -120,6 +146,25 @@ function renderBooking(number) {
   }
   const message = encodeURIComponent("Hello, I’d like to ask about booking a photography or videography package.");
   action.innerHTML = `<a class="button button-light" href="https://wa.me/${encodeURIComponent(number)}?text=${message}" target="_blank" rel="noopener noreferrer">Start a WhatsApp conversation</a>`;
+}
+
+function observeReveals(root = document) {
+  const elements = root.querySelectorAll(".reveal, .reveal-item");
+  if (!("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    elements.forEach((element) => element.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+  elements.forEach((element) => observer.observe(element));
 }
 
 function setCurrentSection() {
@@ -135,25 +180,6 @@ function setCurrentSection() {
         link.setAttribute("aria-current", "location");
       } else {
         link.removeAttribute("aria-current");
-      }
-
-      function observeReveals() {
-        const elements = document.querySelectorAll(".reveal, .reveal-item");
-        if (!("IntersectionObserver" in window) ||
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          elements.forEach((element) => element.classList.add("is-visible"));
-          return;
-        }
-
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          });
-        }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-
-        elements.forEach((element) => observer.observe(element));
       }
     });
   }, { rootMargin: "-25% 0px -65% 0px", threshold: [0, 0.25, 0.5] });
