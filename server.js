@@ -1,4 +1,5 @@
 const crypto = require("node:crypto");
+const fsSync = require("node:fs");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const express = require("express");
@@ -305,14 +306,14 @@ function normalizeWhatsAppNumber(value) {
   return digits;
 }
 
-async function createApp(options = {}) {
+function createApp(options = {}) {
   const dataPath = options.dataPath || DEFAULT_DATA_PATH;
   const uploadDir = options.uploadDir || DEFAULT_UPLOAD_DIR;
   const publicDir = options.publicDir || path.join(ROOT, "public");
   const adminPassword = options.adminPassword || process.env.ADMIN_PASSWORD || "";
   const loginAttempts = new Map();
   const supabaseStorage = createSupabaseStorage(options.supabase || {});
-  const content = JSON.parse(await fs.readFile(dataPath, "utf8"));
+  const content = JSON.parse(fsSync.readFileSync(dataPath, "utf8"));
   const app = express();
 
   app.disable("x-powered-by");
@@ -613,18 +614,7 @@ async function createApp(options = {}) {
   return app;
 }
 
-let serverlessApp;
-
-async function requestHandler(request, response) {
-  if (!serverlessApp) {
-    serverlessApp = createApp().catch((error) => {
-      serverlessApp = null;
-      throw error;
-    });
-  }
-  const app = await serverlessApp;
-  return app(request, response);
-}
+const app = createApp();
 
 if (require.main === module) {
   const password = process.env.ADMIN_PASSWORD || "";
@@ -632,19 +622,14 @@ if (require.main === module) {
     console.error("Set ADMIN_PASSWORD to a password with at least 16 characters before starting the site.");
     process.exitCode = 1;
   } else {
-    createApp().then((app) => {
-      const port = Number(process.env.PORT) || 3000;
-      app.listen(port, () => {
-        console.log(`Kormla Kay Studios site is available at http://localhost:${port}`);
-      });
-    }).catch((error) => {
-      console.error("The site could not start:", error);
-      process.exitCode = 1;
+    const port = Number(process.env.PORT) || 3000;
+    app.listen(port, () => {
+      console.log(`Kormla Kay Studios site is available at http://localhost:${port}`);
     });
   }
 }
 
-module.exports = Object.assign(requestHandler, {
+module.exports = Object.assign(app, {
   createApp,
   createSupabaseStorage,
   imageExtension,

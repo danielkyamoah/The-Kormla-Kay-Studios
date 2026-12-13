@@ -38,6 +38,6 @@ The site currently has no client testimonials or portfolio photographs. Add genu
 
 ## Deployment
 
-`server.js` exports an HTTP handler for serverless runtimes such as Vercel and still starts a listener when run locally. Admin sessions are signed and do not depend on process memory. When Supabase is configured, portfolio images and their metadata persist there. Studio settings and package prices still use `data/content.json`; changes to those values should not be made through a serverless deployment until they are moved to persistent storage.
+`server.js` exports the Express app for Vercel and starts a listener when run locally. Admin sessions are signed and do not depend on process memory. When Supabase is configured, portfolio images and their metadata persist there. Studio settings and package prices still use `data/content.json`; changes to those values should not be made through a serverless deployment until they are moved to persistent storage.
 
 `npm test` runs the focused validation and admin API tests.
