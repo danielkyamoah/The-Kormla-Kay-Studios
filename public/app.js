@@ -135,7 +135,7 @@ async function loadSite() {
     document.title = `${name} — stories kept in frame`;
     serviceList.innerHTML = content.services.map(renderService).join("");
 
-    const images = content.portfolio || [];
+    const images = Array.isArray(content.portfolio) ? content.portfolio : [];
     const heroImage = images.find((image) => image.featured) || images[0];
     if (heroImage) {
       const heroFrame = document.querySelector("#hero-frame");
@@ -147,9 +147,11 @@ async function loadSite() {
       ...images.filter((image) => image.featured),
       ...images.filter((image) => !image.featured)
     ].slice(0, 4);
-    featuredWork.innerHTML = selectedImages.length
-      ? selectedImages.map((image, index) => imageCard(image, `featured-card featured-card-${index + 1}`)).join("")
-      : `<p class="empty-message">The first photographs will appear here when the studio adds its work.</p>`;
+    featuredWork.innerHTML = content.portfolioError
+      ? `<p class="error-message">${escapeHTML(content.portfolioError)}</p>`
+      : selectedImages.length
+        ? selectedImages.map((image, index) => imageCard(image, `featured-card featured-card-${index + 1}`)).join("")
+        : `<p class="empty-message">The first photographs will appear here when the studio adds its work.</p>`;
     renderBooking(content.settings.whatsappNumber);
     setCurrentSection();
     observeReveals(featuredWork);

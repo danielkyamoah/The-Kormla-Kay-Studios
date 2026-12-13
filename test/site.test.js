@@ -253,6 +253,43 @@ test("admin API authenticates, protects updates and persists studio settings", a
   assert.equal(JSON.parse(await fs.readFile(temporaryDataPath, "utf8")).portfolio.length, 0);
 });
 
+test("Supabase portfolio listing failures do not block admin sign-in or core content", async (t) => {
+  const app = createApp({
+    adminPassword: "test-password-long-enough",
+    supabase: {
+      url: "https://project.supabase.co",
+      serviceRoleKey: "test-service-role-key",
+      fetch: async () => new Response('{"message":"table unavailable"}', { status: 500 })
+    }
+  });
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  t.after(() => new Promise((resolve, reject) => {
+    server.close((error) => error ? reject(error) : resolve());
+  }));
+
+  const contentResponse = await fetch(`${baseUrl}/api/content`);
+  assert.equal(contentResponse.status, 200);
+  const content = await contentResponse.json();
+  assert.equal(content.portfolio, null);
+  assert.match(content.portfolioError, /portfolio_images table/);
+  assert.ok(Array.isArray(content.services));
+
+  const loginResponse = await fetch(`${baseUrl}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: "test-password-long-enough" })
+  });
+  assert.equal(loginResponse.status, 200);
+  const cookie = loginResponse.headers.get("set-cookie").split(";")[0];
+  const sessionResponse = await fetch(`${baseUrl}/api/session`, {
+    headers: { Cookie: cookie }
+  });
+  assert.equal((await sessionResponse.json()).authenticated, true);
+});
+
 test("Supabase portfolio uploads and metadata remain available across app instances", async (t) => {
   const temporaryDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "kormla-supabase-"));
   const temporaryDataPath = path.join(temporaryDirectory, "content.json");

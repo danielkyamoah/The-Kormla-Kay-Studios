@@ -86,13 +86,19 @@ function renderGallery(images) {
 }
 
 function renderContent(content) {
-  siteContent = content;
-  document.querySelector("#studio-name-input").value = content.settings.studioName;
-  document.querySelector("#whatsapp-number").value = content.settings.whatsappNumber
+  siteContent = {
+    ...content,
+    portfolio: Array.isArray(content.portfolio) ? content.portfolio : []
+  };
+  document.querySelector("#studio-name-input").value = siteContent.settings.studioName;
+  document.querySelector("#whatsapp-number").value = siteContent.settings.whatsappNumber
     ? `+${content.settings.whatsappNumber}`
     : "";
-  renderPrices(content.services);
-  renderGallery(content.portfolio);
+  renderPrices(siteContent.services);
+  renderGallery(siteContent.portfolio);
+  const portfolioWarning = document.querySelector("#portfolio-storage-warning");
+  showMessage(portfolioWarning, content.portfolioError || "", Boolean(content.portfolioError));
+  portfolioWarning.hidden = !content.portfolioError;
 }
 
 async function loadAdmin() {

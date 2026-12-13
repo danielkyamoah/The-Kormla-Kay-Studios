@@ -57,7 +57,13 @@ async function loadPortfolio() {
     const response = await fetch("/api/content");
     if (!response.ok) throw new Error("The portfolio could not be loaded. Refresh the page to try again.");
     const content = await response.json();
-    const images = content.portfolio || [];
+    if (content.portfolioError) {
+      portfolioFilters.hidden = true;
+      portfolioCount.textContent = "The portfolio is temporarily unavailable.";
+      portfolioGrid.innerHTML = `<p class="error-message">${escapeHTML(content.portfolioError)}</p>`;
+      return;
+    }
+    const images = Array.isArray(content.portfolio) ? content.portfolio : [];
     renderFilters(images);
     renderPortfolio(images);
   } catch (error) {

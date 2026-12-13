@@ -386,14 +386,20 @@ function createApp(options = {}) {
     }
   });
 
-  app.get("/api/content", async (request, response, next) => {
+  app.get("/api/content", async (request, response) => {
+    if (!supabaseStorage) {
+      return response.json({ ...content, portfolio: content.portfolio });
+    }
+
     try {
-      response.json({
-        ...content,
-        portfolio: supabaseStorage ? await supabaseStorage.list() : content.portfolio
-      });
+      return response.json({ ...content, portfolio: await supabaseStorage.list() });
     } catch (error) {
-      next(error);
+      console.error("Supabase portfolio metadata could not be loaded:", error);
+      return response.json({
+        ...content,
+        portfolio: null,
+        portfolioError: "Portfolio images are unavailable. Check the Supabase portfolio_images table and Vercel function logs."
+      });
     }
   });
 
