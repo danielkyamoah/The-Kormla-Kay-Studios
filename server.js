@@ -10,6 +10,11 @@ const DEFAULT_UPLOAD_DIR = path.join(ROOT, "public", "uploads");
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
 const ALLOWED_CATEGORIES = new Set(["event", "corporate", "portrait"]);
+const IMAGE_EXTENSIONS = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp"
+};
 
 function safeEqual(first, second) {
   const firstBuffer = Buffer.from(first);
@@ -64,6 +69,161 @@ function imageExtension(mimeType, buffer) {
   ];
   const match = signatures.find((signature) => signature.mimeType === mimeType && signature.matches);
   return match ? match.extension : "";
+}
+
+function createSupabaseStorage(options = {}) {
+  const url = options.url || process.env.SUPABASE_URL || "";
+  const serviceRoleKey = options.serviceRoleKey || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  const bucket = options.bucket || process.env.SUPABASE_STORAGE_BUCKET || "portfolio";
+  if (!url && !serviceRoleKey) return null;
+  if (!url || !serviceRoleKey) {
+    throw new Error("Set both SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to enable Supabase portfolio storage.");
+  }
+
+  const baseUrl = new URL(url);
+  if (!["http:", "https:"].includes(baseUrl.protocol)) {
+    throw new Error("SUPABASE_URL must use HTTP or HTTPS.");
+  }
+  const fetchRequest = options.fetch || globalThis.fetch;
+  const headers = {
+    apikey: serviceRoleKey,
+    Authorization: `Bearer ${serviceRoleKey}`
+  };
+  const restUrl = `${baseUrl.origin}/rest/v1/portfolio_images`;
+  const storageUrl = `${baseUrl.origin}/storage/v1/object/${encodeURIComponent(bucket)}`;
+  const publicStorageUrl = `${baseUrl.origin}/storage/v1/object/public/${encodeURIComponent(bucket)}`;
+
+  async function request(url, requestOptions = {}) {
+    const response = await fetchRequest(url, {
+      ...requestOptions,
+      headers: { ...headers, ...(requestOptions.headers || {}) }
+    });
+    const body = await response.text();
+    if (!response.ok) {
+      throw new Error(`Supabase request failed (${response.status}): ${body || response.statusText}`);
+    }
+    return body ? JSON.parse(body) : null;
+  }
+
+  function toImage(row) {
+    return {
+      id: row.id,
+      fileName: row.file_name,
+      url: `${publicStorageUrl}/${encodeURIComponent(row.file_name)}`,
+      title: row.title,
+      alt: row.alt,
+      category: row.category,
+      featured: row.featured
+    };
+  }
+
+  async function saveMetadata(image) {
+    const [row] = await request(restUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+      body: JSON.stringify({
+        id: image.id,
+        file_name: image.fileName,
+        title: image.title,
+        alt: image.alt,
+        category: image.category,
+        featured: image.featured
+      })
+    });
+    if (!row) throw new Error("Supabase did not return the saved portfolio image.");
+    return toImage(row);
+  }
+
+  async function removeObject(fileName) {
+    await request(storageUrl, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: [fileName] })
+    });
+  }
+
+  return {
+    origin: baseUrl.origin,
+    async list() {
+      const rows = await request(`${restUrl}?select=*&order=created_at.desc`);
+      if (!Array.isArray(rows)) throw new Error("Supabase returned an invalid portfolio image list.");
+      return rows.map(toImage);
+    },
+    async add(image, buffer, mimeType) {
+      const objectUrl = `${storageUrl}/${encodeURIComponent(image.fileName)}`;
+      await request(objectUrl, {
+        method: "POST",
+        headers: { "Content-Type": mimeType, "x-upsert": "false" },
+        body: buffer
+      });
+      try {
+        return await saveMetadata(image);
+      } catch (error) {
+        try {
+          await removeObject(image.fileName);
+        } catch (cleanupError) {
+          throw new AggregateError(
+            [error, cleanupError],
+            "The image metadata could not be saved and the uploaded file could not be cleaned up."
+          );
+        }
+        throw error;
+      }
+    },
+    async createSignedUploadUrl(fileName) {
+      const signed = await request(
+        `${baseUrl.origin}/storage/v1/object/upload/sign/${encodeURIComponent(bucket)}/${encodeURIComponent(fileName)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ upsert: false })
+        }
+      );
+      if (!signed || typeof signed.url !== "string") {
+        throw new Error("Supabase did not return an image upload URL.");
+      }
+      const signedPath = signed.url.startsWith("/")
+        ? signed.url
+        : `/${signed.url}`;
+      const signedUrl = signed.url.startsWith("http")
+        ? signed.url
+        : `${baseUrl.origin}/storage/v1${signedPath}`;
+      if (new URL(signedUrl).origin !== baseUrl.origin) {
+        throw new Error("Supabase returned an upload URL for an unexpected host.");
+      }
+      return signedUrl;
+    },
+    async confirmUpload(image, mimeType) {
+      const objectUrl = `${publicStorageUrl}/${encodeURIComponent(image.fileName)}`;
+      const response = await fetchRequest(objectUrl, { headers: { Range: "bytes=0-11" } });
+      if (!response.ok) {
+        throw Object.assign(new Error("The uploaded image could not be found in Supabase."), { status: 400 });
+      }
+      const signature = Buffer.from(await response.arrayBuffer());
+      if (!imageExtension(mimeType, signature)) {
+        throw Object.assign(new Error("The uploaded file is not a valid JPEG, PNG or WebP image."), { status: 415 });
+      }
+      try {
+        return await saveMetadata(image);
+      } catch (error) {
+        try {
+          await removeObject(image.fileName);
+        } catch (cleanupError) {
+          throw new AggregateError(
+            [error, cleanupError],
+            "The image metadata could not be saved and the uploaded file could not be cleaned up."
+          );
+        }
+        throw error;
+      }
+    },
+    async remove(image) {
+      await request(`${restUrl}?id=eq.${encodeURIComponent(image.id)}`, {
+        method: "DELETE"
+      });
+      await removeObject(image.fileName);
+    }
+  };
 }
 
 function validatePriceUpdate(content, body) {
@@ -151,6 +311,7 @@ async function createApp(options = {}) {
   const publicDir = options.publicDir || path.join(ROOT, "public");
   const adminPassword = options.adminPassword || process.env.ADMIN_PASSWORD || "";
   const loginAttempts = new Map();
+  const supabaseStorage = createSupabaseStorage(options.supabase || {});
   const content = JSON.parse(await fs.readFile(dataPath, "utf8"));
   const app = express();
 
@@ -159,7 +320,8 @@ async function createApp(options = {}) {
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-    response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+    const supabaseOrigin = supabaseStorage ? ` ${supabaseStorage.origin}` : "";
+    response.setHeader("Content-Security-Policy", `default-src 'self'; img-src 'self' data:${supabaseOrigin}; style-src 'self'; script-src 'self'; connect-src 'self'${supabaseOrigin}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`);
     next();
   });
   app.use(express.json({ limit: "32kb" }));
@@ -223,13 +385,24 @@ async function createApp(options = {}) {
     }
   });
 
-  app.get("/api/content", (request, response) => {
-    response.json(content);
+  app.get("/api/content", async (request, response, next) => {
+    try {
+      response.json({
+        ...content,
+        portfolio: supabaseStorage ? await supabaseStorage.list() : content.portfolio
+      });
+    } catch (error) {
+      next(error);
+    }
   });
 
   app.get("/api/session", (request, response) => {
     const session = sessionFromRequest(request);
-    response.json({ authenticated: Boolean(session), csrfToken: session ? session.csrfToken : "" });
+    response.json({
+      authenticated: Boolean(session),
+      csrfToken: session ? session.csrfToken : "",
+      imageUploadMode: supabaseStorage ? "direct" : "multipart"
+    });
   });
 
   app.post("/api/admin/login", sameOrigin, (request, response) => {
@@ -293,8 +466,63 @@ async function createApp(options = {}) {
     }
   });
 
-  app.post("/api/admin/images", sameOrigin, requireAdmin, requireCsrf, upload.single("image"), async (request, response, next) => {
+  app.post("/api/admin/images/upload-url", sameOrigin, requireAdmin, requireCsrf, async (request, response, next) => {
     try {
+      if (!supabaseStorage) {
+        return response.status(404).json({ error: "Direct image uploads are not configured." });
+      }
+      const { contentType, fileSize } = request.body || {};
+      if (!IMAGE_EXTENSIONS[contentType]) {
+        return response.status(415).json({ error: "Upload a JPEG, PNG or WebP image." });
+      }
+      if (!Number.isSafeInteger(fileSize) || fileSize < 1 || fileSize > MAX_IMAGE_BYTES) {
+        return response.status(413).json({ error: "Images must be 12 MB or smaller." });
+      }
+
+      const id = crypto.randomUUID();
+      const fileName = `${id}${IMAGE_EXTENSIONS[contentType]}`;
+      const uploadUrl = await supabaseStorage.createSignedUploadUrl(fileName);
+      response.json({ id, fileName, uploadUrl });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/admin/images", sameOrigin, requireAdmin, requireCsrf, (request, response, next) => {
+    if (supabaseStorage && request.is("application/json")) return next();
+    upload.single("image")(request, response, next);
+  }, async (request, response, next) => {
+    try {
+      if (supabaseStorage && !request.file) {
+        const { id, fileName, contentType } = request.body || {};
+        const extension = IMAGE_EXTENSIONS[contentType];
+        const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        if (!extension || !uuidPattern.test(id || "") || fileName !== `${id}${extension}`) {
+          return response.status(400).json({ error: "The image upload details are invalid. Please try uploading again." });
+        }
+        const title = typeof request.body.title === "string" ? request.body.title.trim() : "";
+        const alt = typeof request.body.alt === "string" ? request.body.alt.trim() : "";
+        const category = request.body.category;
+        if (title.length < 2 || title.length > 100) {
+          return response.status(400).json({ error: "Give the image a title between 2 and 100 characters." });
+        }
+        if (alt.length < 5 || alt.length > 250) {
+          return response.status(400).json({ error: "Write descriptive alt text between 5 and 250 characters." });
+        }
+        if (!ALLOWED_CATEGORIES.has(category)) {
+          return response.status(400).json({ error: "Choose an available portfolio category." });
+        }
+        const image = {
+          id,
+          fileName,
+          title,
+          alt,
+          category,
+          featured: request.body.featured === true
+        };
+        const savedImage = await supabaseStorage.confirmUpload(image, contentType);
+        return response.status(201).json({ image: savedImage });
+      }
       if (!request.file) return response.status(400).json({ error: "Choose an image to upload." });
       const extension = imageExtension(request.file.mimetype, request.file.buffer);
       if (!extension) return response.status(415).json({ error: "The file contents do not match a supported JPEG, PNG or WebP image." });
@@ -314,7 +542,6 @@ async function createApp(options = {}) {
 
       const fileName = `${crypto.randomUUID()}${extension}`;
       const destination = path.join(uploadDir, fileName);
-      await fs.writeFile(destination, request.file.buffer, { flag: "wx" });
       const updated = structuredClone(content);
       const image = {
         id: crypto.randomUUID(),
@@ -324,14 +551,20 @@ async function createApp(options = {}) {
         category,
         featured: request.body.featured === "true"
       };
-      updated.portfolio.push(image);
-      try {
-        await persist(updated);
-      } catch (error) {
-        await fs.rm(destination, { force: true });
-        throw error;
+      let savedImage = image;
+      if (supabaseStorage) {
+        savedImage = await supabaseStorage.add(image, request.file.buffer, request.file.mimetype);
+      } else {
+        await fs.writeFile(destination, request.file.buffer, { flag: "wx" });
+        updated.portfolio.push(image);
+        try {
+          await persist(updated);
+        } catch (error) {
+          await fs.rm(destination, { force: true });
+          throw error;
+        }
       }
-      response.status(201).json({ image });
+      response.status(201).json({ image: savedImage });
     } catch (error) {
       next(error);
     }
@@ -339,12 +572,17 @@ async function createApp(options = {}) {
 
   app.delete("/api/admin/images/:id", sameOrigin, requireAdmin, requireCsrf, async (request, response, next) => {
     try {
-      const image = content.portfolio.find((item) => item.id === request.params.id);
+      const images = supabaseStorage ? await supabaseStorage.list() : content.portfolio;
+      const image = images.find((item) => item.id === request.params.id);
       if (!image) return response.status(404).json({ error: "That portfolio image was not found." });
-      const updated = structuredClone(content);
-      updated.portfolio = updated.portfolio.filter((item) => item.id !== image.id);
-      await persist(updated);
-      await fs.rm(path.join(uploadDir, path.basename(image.fileName)), { force: true });
+      if (supabaseStorage) {
+        await supabaseStorage.remove(image);
+      } else {
+        const updated = structuredClone(content);
+        updated.portfolio = updated.portfolio.filter((item) => item.id !== image.id);
+        await persist(updated);
+        await fs.rm(path.join(uploadDir, path.basename(image.fileName)), { force: true });
+      }
       response.json({ removed: true });
     } catch (error) {
       next(error);
@@ -408,6 +646,7 @@ if (require.main === module) {
 
 module.exports = Object.assign(requestHandler, {
   createApp,
+  createSupabaseStorage,
   imageExtension,
   normalizeWhatsAppNumber,
   safeEqual,

@@ -246,6 +246,140 @@ test("admin API authenticates, protects updates and persists studio settings", a
   assert.equal(JSON.parse(await fs.readFile(temporaryDataPath, "utf8")).portfolio.length, 0);
 });
 
+test("Supabase portfolio uploads and metadata remain available across app instances", async (t) => {
+  const temporaryDirectory = await fs.mkdtemp(path.join(os.tmpdir(), "kormla-supabase-"));
+  const temporaryDataPath = path.join(temporaryDirectory, "content.json");
+  const temporaryUploadPath = path.join(temporaryDirectory, "uploads");
+  await fs.copyFile(contentPath, temporaryDataPath);
+  await fs.mkdir(temporaryUploadPath);
+
+  const rows = [];
+  const objects = new Map();
+  const mockFetch = async (input, options = {}) => {
+    const url = new URL(input);
+    if (!(url.pathname.startsWith("/storage/v1/object/upload/sign/") && options.method === "PUT") &&
+        !(url.pathname.startsWith("/storage/v1/object/public/") && options.headers.Range)) {
+      assert.equal(options.headers.apikey, "test-service-role-key");
+    }
+    if (url.pathname === "/storage/v1/object/portfolio" && options.method === "DELETE") {
+      const { prefixes } = JSON.parse(options.body);
+      prefixes.forEach((fileName) => objects.delete(fileName));
+      return new Response("", { status: 200 });
+    }
+    if (url.pathname.startsWith("/storage/v1/object/upload/sign/portfolio/") && options.method === "POST") {
+      const fileName = decodeURIComponent(url.pathname.split("/").pop());
+      return new Response(JSON.stringify({
+        url: `/object/upload/sign/portfolio/${fileName}?token=test-upload-token`
+      }), { status: 200 });
+    }
+    if (url.pathname.startsWith("/storage/v1/object/upload/sign/portfolio/") && options.method === "PUT") {
+      objects.set(decodeURIComponent(url.pathname.split("/").pop()), options.body);
+      return new Response(JSON.stringify({ Key: url.pathname }), { status: 200 });
+    }
+    if (url.pathname.startsWith("/storage/v1/object/public/portfolio/") && options.headers.Range) {
+      const fileName = decodeURIComponent(url.pathname.split("/").pop());
+      const file = objects.get(fileName);
+      return file
+        ? new Response(file, { status: 206 })
+        : new Response("Not found", { status: 404 });
+    }
+    if (url.pathname === "/rest/v1/portfolio_images" && !options.method) {
+      return new Response(JSON.stringify(rows), { status: 200 });
+    }
+    if (url.pathname === "/rest/v1/portfolio_images" && options.method === "POST") {
+      const row = { ...JSON.parse(options.body), created_at: new Date().toISOString() };
+      rows.push(row);
+      return new Response(JSON.stringify([row]), { status: 201 });
+    }
+    if (url.pathname === "/rest/v1/portfolio_images" && options.method === "DELETE") {
+      const id = url.searchParams.get("id").replace("eq.", "");
+      const rowIndex = rows.findIndex((row) => row.id === id);
+      if (rowIndex >= 0) rows.splice(rowIndex, 1);
+      return new Response(null, { status: 204 });
+    }
+    return new Response("Not found", { status: 404 });
+  };
+
+  const app = await createApp({
+    dataPath: temporaryDataPath,
+    uploadDir: temporaryUploadPath,
+    publicDir: path.join(__dirname, "..", "public"),
+    adminPassword: "test-password-long-enough",
+    supabase: {
+      url: "https://project.supabase.co",
+      serviceRoleKey: "test-service-role-key",
+      fetch: mockFetch
+    }
+  });
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  t.after(async () => {
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    await fs.rm(temporaryDirectory, { recursive: true, force: true });
+  });
+
+  const login = await fetch(`${baseUrl}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: "test-password-long-enough" })
+  });
+  const cookie = login.headers.get("set-cookie").split(";")[0];
+  const { csrfToken } = await login.json();
+  const imageBytes = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lSQAAAAASUVORK5CYII=", "base64");
+  const signedUrlResponse = await fetch(`${baseUrl}/api/admin/images/upload-url`, {
+    method: "POST",
+    headers: {
+      Cookie: cookie,
+      "X-CSRF-Token": csrfToken,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ contentType: "image/png", fileSize: imageBytes.length })
+  });
+  assert.equal(signedUrlResponse.status, 200);
+  const signedUrl = await signedUrlResponse.json();
+  assert.equal((await mockFetch(signedUrl.uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": "image/png" },
+    body: imageBytes
+  })).status, 200);
+
+  const upload = await fetch(`${baseUrl}/api/admin/images`, {
+    method: "POST",
+    headers: {
+      Cookie: cookie,
+      "X-CSRF-Token": csrfToken,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      id: signedUrl.id,
+      fileName: signedUrl.fileName,
+      contentType: "image/png",
+      title: "Test event frame",
+      alt: "A test image for an event",
+      category: "event",
+      featured: true
+    })
+  });
+  assert.equal(upload.status, 201);
+  const { image } = await upload.json();
+  assert.match(image.url, /^https:\/\/project\.supabase\.co\/storage\/v1\/object\/public\/portfolio\//);
+  assert.equal(objects.has(image.fileName), true);
+
+  const publicContent = await fetch(`${baseUrl}/api/content`);
+  assert.equal((await publicContent.json()).portfolio[0].id, image.id);
+  assert.match(publicContent.headers.get("content-security-policy"), /img-src 'self' data: https:\/\/project\.supabase\.co/);
+  assert.match(publicContent.headers.get("content-security-policy"), /connect-src 'self' https:\/\/project\.supabase\.co/);
+
+  const removal = await fetch(`${baseUrl}/api/admin/images/${image.id}`, {
+    method: "DELETE",
+    headers: { Cookie: cookie, "X-CSRF-Token": csrfToken }
+  });
+  assert.equal(removal.status, 200);
+  assert.equal(rows.length, 0);
+  assert.equal(objects.size, 0);
+});
+
 test("timing-safe password comparison handles equal and different strings", () => {
   assert.equal(safeEqual("same", "same"), true);
   assert.equal(safeEqual("same", "different"), false);

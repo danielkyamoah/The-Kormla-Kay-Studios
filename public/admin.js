@@ -5,6 +5,7 @@ const loginMessage = document.querySelector("#login-message");
 const priceEditor = document.querySelector("#price-editor");
 const addOnEditor = document.querySelector("#addon-editor");
 let csrfToken = "";
+let imageUploadMode = "multipart";
 let siteContent = null;
 
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (character) => ({
@@ -74,7 +75,7 @@ function renderGallery(images) {
   }
   gallery.innerHTML = images.map((image) => `
     <article class="admin-image">
-      <img src="/uploads/${encodeURIComponent(image.fileName)}" alt="${escapeHTML(image.alt)}" width="360" height="270" loading="lazy">
+      <img src="${escapeHTML(image.url || `/uploads/${encodeURIComponent(image.fileName)}`)}" alt="${escapeHTML(image.alt)}" width="360" height="270" loading="lazy">
       <div class="admin-image-info">
         <h3>${escapeHTML(image.title)}</h3>
         <p>${escapeHTML(image.category)}</p>
@@ -97,6 +98,7 @@ function renderContent(content) {
 async function loadAdmin() {
   const session = await request("/api/session");
   csrfToken = session.csrfToken;
+  imageUploadMode = session.imageUploadMode || "multipart";
   if (!session.authenticated) {
     loginPanel.hidden = false;
     adminTools.hidden = true;
@@ -229,10 +231,45 @@ document.querySelector("#image-form").addEventListener("submit", async (event) =
   const formData = new FormData(form);
   formData.set("featured", String(form.elements.featured.checked));
   try {
-    const result = await request("/api/admin/images", {
-      method: "POST",
-      body: formData
-    });
+    let result;
+    if (imageUploadMode === "direct") {
+      const file = form.elements.image.files[0];
+      const metadata = {
+        title: form.elements.title.value,
+        alt: form.elements.alt.value,
+        category: form.elements.category.value,
+        featured: form.elements.featured.checked
+      };
+      const signedUpload = await request("/api/admin/images/upload-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contentType: file.type, fileSize: file.size })
+      });
+      const uploadResponse = await fetch(signedUpload.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type },
+        body: file
+      });
+      if (!uploadResponse.ok) {
+        const detail = await uploadResponse.text();
+        throw new Error(detail || "The image could not be uploaded to storage.");
+      }
+      result = await request("/api/admin/images", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...metadata,
+          id: signedUpload.id,
+          fileName: signedUpload.fileName,
+          contentType: file.type
+        })
+      });
+    } else {
+      result = await request("/api/admin/images", {
+        method: "POST",
+        body: formData
+      });
+    }
     siteContent.portfolio.push(result.image);
     renderGallery(siteContent.portfolio);
     form.reset();

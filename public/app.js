@@ -1,8 +1,5 @@
 const serviceList = document.querySelector("#service-list");
 const featuredWork = document.querySelector("#featured-work");
-const portfolioGrid = document.querySelector("#portfolio-grid");
-const portfolioFilters = document.querySelector("#portfolio-filters");
-const portfolioCount = document.querySelector("#portfolio-count");
 const menuToggle = document.querySelector("#menu-toggle");
 const mainNav = document.querySelector("#main-nav");
 
@@ -93,49 +90,12 @@ function renderService(service) {
 }
 
 function imageCard(image, className = "") {
-  const source = `/uploads/${encodeURIComponent(image.fileName)}`;
+  const source = escapeHTML(image.url || `/uploads/${encodeURIComponent(image.fileName)}`);
   return `
     <figure class="work-card reveal-item ${className}">
       <img src="${source}" alt="${escapeHTML(image.alt)}" width="1200" height="900" loading="lazy">
       <figcaption>${escapeHTML(image.title)}</figcaption>
     </figure>`;
-}
-
-function renderImages(images, activeCategory = "all") {
-  const filtered = activeCategory === "all"
-    ? images
-    : images.filter((image) => image.category === activeCategory);
-  portfolioCount.textContent = filtered.length
-    ? `${filtered.length} ${filtered.length === 1 ? "image" : "images"} in this collection.`
-    : "There are no images in this collection yet.";
-  portfolioGrid.innerHTML = filtered.length
-    ? filtered.map((image, index) => imageCard(image, `portfolio-card portfolio-card-${index % 4 + 1}`)).join("")
-    : `<p class="empty-message portfolio-empty">Portfolio images will appear here after the studio adds its work.</p>`;
-}
-
-function renderFilters(images) {
-  portfolioFilters.hidden = images.length === 0;
-  const categories = [
-    { id: "all", label: "All work" },
-    { id: "event", label: "Events" },
-    { id: "corporate", label: "Corporate" },
-    { id: "portrait", label: "Portraits" }
-  ].filter((category) => category.id === "all" || images.some((image) => image.category === category.id));
-  portfolioFilters.innerHTML = categories.map((category, index) =>
-    `<button type="button" class="filter-button${index === 0 ? " is-active" : ""}" data-category="${category.id}" aria-pressed="${index === 0}">${category.label}</button>`
-  ).join("");
-
-  portfolioFilters.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-category]");
-    if (!button) return;
-    portfolioFilters.querySelectorAll("button").forEach((item) => {
-      const active = item === button;
-      item.classList.toggle("is-active", active);
-      item.setAttribute("aria-pressed", String(active));
-    });
-    renderImages(images, button.dataset.category);
-    observeReveals(portfolioGrid);
-  });
 }
 
 function renderBooking(number) {
@@ -168,7 +128,8 @@ function observeReveals(root = document) {
 }
 
 function setCurrentSection() {
-  const links = [...document.querySelectorAll(".main-nav a")];
+  const links = [...document.querySelectorAll(".main-nav a")]
+    .filter((link) => link.getAttribute("href").startsWith("#"));
   const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
   if (!("IntersectionObserver" in window)) return;
   const observer = new IntersectionObserver((entries) => {
@@ -202,14 +163,17 @@ async function loadSite() {
     const heroImage = images.find((image) => image.featured) || images[0];
     if (heroImage) {
       const heroFrame = document.querySelector("#hero-frame");
-      heroFrame.innerHTML = `<img src="/uploads/${encodeURIComponent(heroImage.fileName)}" alt="${escapeHTML(heroImage.alt)}" width="1200" height="1500" fetchpriority="high"><span class="frame-corner frame-corner-top" aria-hidden="true"></span><span class="frame-corner frame-corner-bottom" aria-hidden="true"></span>`;
-      featuredWork.innerHTML = images.filter((image) => image.featured).slice(0, 3)
-        .map((image, index) => imageCard(image, `featured-card featured-card-${index + 1}`)).join("") ||
-        `<p class="empty-message">The studio will feature selected photographs here.</p>`;
+      const heroSource = escapeHTML(heroImage.url || `/uploads/${encodeURIComponent(heroImage.fileName)}`);
+      heroFrame.innerHTML = `<img src="${heroSource}" alt="${escapeHTML(heroImage.alt)}" width="1200" height="1500" fetchpriority="high"><span class="frame-corner frame-corner-top" aria-hidden="true"></span><span class="frame-corner frame-corner-bottom" aria-hidden="true"></span>`;
     }
 
-    renderFilters(images);
-    renderImages(images);
+    const selectedImages = [
+      ...images.filter((image) => image.featured),
+      ...images.filter((image) => !image.featured)
+    ].slice(0, 4);
+    featuredWork.innerHTML = selectedImages.length
+      ? selectedImages.map((image, index) => imageCard(image, `featured-card featured-card-${index + 1}`)).join("")
+      : `<p class="empty-message">The first photographs will appear here when the studio adds its work.</p>`;
     renderBooking(content.settings.whatsappNumber);
     setCurrentSection();
     observeReveals();
