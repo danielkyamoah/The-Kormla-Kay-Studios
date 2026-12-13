@@ -134,6 +134,25 @@ test("admin API authenticates, protects updates and persists studio settings", a
   const cookie = login.headers.get("set-cookie").split(";")[0];
   const { csrfToken } = await login.json();
 
+  const otherApp = await createApp({
+    dataPath: temporaryDataPath,
+    uploadDir: temporaryUploadPath,
+    publicDir: path.join(__dirname, "..", "public"),
+    adminPassword: "test-password-long-enough"
+  });
+  const otherServer = otherApp.listen(0);
+  await new Promise((resolve) => otherServer.once("listening", resolve));
+  t.after(async () => {
+    await new Promise((resolve, reject) => otherServer.close((error) => error ? reject(error) : resolve()));
+  });
+  const otherAddress = otherServer.address();
+  const otherBaseUrl = `http://127.0.0.1:${otherAddress.port}`;
+  const crossInstanceSession = await fetch(`${otherBaseUrl}/api/session`, {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(crossInstanceSession.status, 200);
+  assert.equal((await crossInstanceSession.json()).authenticated, true);
+
   const rejectedUpdate = await fetch(`${baseUrl}/api/admin/settings`, {
     method: "PATCH",
     headers: {

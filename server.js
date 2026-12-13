@@ -18,6 +18,37 @@ function safeEqual(first, second) {
     crypto.timingSafeEqual(firstBuffer, secondBuffer);
 }
 
+function createSession(adminPassword, expiresAt) {
+  const session = {
+    csrfToken: crypto.randomBytes(32).toString("base64url"),
+    expiresAt
+  };
+  const payload = Buffer.from(JSON.stringify(session)).toString("base64url");
+  const signature = crypto.createHmac("sha256", adminPassword).update(payload).digest("base64url");
+  return { session, cookieValue: `${payload}.${signature}` };
+}
+
+function readSession(cookieValue, adminPassword) {
+  const [payload, signature, ...extra] = cookieValue.split(".");
+  if (!payload || !signature || extra.length) return null;
+
+  const expectedSignature = crypto.createHmac("sha256", adminPassword)
+    .update(payload)
+    .digest("base64url");
+  if (!safeEqual(signature, expectedSignature)) return null;
+
+  try {
+    const session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (!session || typeof session.csrfToken !== "string" ||
+        !Number.isSafeInteger(session.expiresAt) || session.expiresAt <= Date.now()) {
+      return null;
+    }
+    return session;
+  } catch {
+    return null;
+  }
+}
+
 function readCookie(request, name) {
   const cookies = request.headers.cookie || "";
   const match = cookies.split(";").map((part) => part.trim())
@@ -119,7 +150,6 @@ async function createApp(options = {}) {
   const uploadDir = options.uploadDir || DEFAULT_UPLOAD_DIR;
   const publicDir = options.publicDir || path.join(ROOT, "public");
   const adminPassword = options.adminPassword || process.env.ADMIN_PASSWORD || "";
-  const sessions = new Map();
   const loginAttempts = new Map();
   const content = JSON.parse(await fs.readFile(dataPath, "utf8"));
   const app = express();
@@ -150,14 +180,7 @@ async function createApp(options = {}) {
   };
 
   const sessionFromRequest = (request) => {
-    const token = readCookie(request, "studio_session");
-    const session = sessions.get(token);
-    if (!session) return null;
-    if (session.expiresAt <= Date.now()) {
-      sessions.delete(token);
-      return null;
-    }
-    return session;
+    return readSession(readCookie(request, "studio_session"), adminPassword);
   };
 
   const sameOrigin = (request, response, next) => {
@@ -231,16 +254,12 @@ async function createApp(options = {}) {
     }
 
     loginAttempts.delete(address);
-    const token = crypto.randomBytes(32).toString("base64url");
-    const csrfToken = crypto.randomBytes(32).toString("base64url");
-    sessions.set(token, { csrfToken, expiresAt: now + SESSION_TTL_MS });
-    response.setHeader("Set-Cookie", `studio_session=${encodeURIComponent(token)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
-    response.json({ authenticated: true, csrfToken });
+    const { session, cookieValue } = createSession(adminPassword, now + SESSION_TTL_MS);
+    response.setHeader("Set-Cookie", `studio_session=${cookieValue}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}${process.env.NODE_ENV === "production" ? "; Secure" : ""}`);
+    response.json({ authenticated: true, csrfToken: session.csrfToken });
   });
 
   app.post("/api/admin/logout", sameOrigin, requireAdmin, requireCsrf, (request, response) => {
-    const token = readCookie(request, "studio_session");
-    sessions.delete(token);
     response.setHeader("Set-Cookie", "studio_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0");
     response.json({ authenticated: false });
   });
