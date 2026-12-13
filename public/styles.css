@@ -611,54 +611,132 @@ p {
 }
 
 .occasions-band {
+  position: relative;
+  isolation: isolate;
   padding-block: clamp(var(--space-12), 8vw, var(--space-16));
   overflow: hidden;
-  background: var(--surface-soft);
+  background: var(--dark);
+  color: var(--dark-text);
+}
+
+.occasions-band::before {
+  position: absolute;
+  z-index: -1;
+  top: 5rem;
+  right: -12rem;
+  width: min(52vw, 42rem);
+  aspect-ratio: 1;
+  border: 1px solid rgb(127 211 223 / 18%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2.5rem rgb(127 211 223 / 5%),
+    0 0 0 5rem rgb(127 211 223 / 4%),
+    0 0 0 7.5rem rgb(127 211 223 / 3%);
+  content: "";
+  pointer-events: none;
+}
+
+.occasions-band .page-width {
+  position: relative;
 }
 
 .occasions-band .section-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.65fr);
+  align-items: end;
   margin-bottom: var(--space-8);
 }
 
-.occasion-carousel {
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+.occasions-band .section-heading::before {
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-4);
+  color: #83d2dd;
+  content: "THE STORY INDEX  /  01—11";
+  font-family: Arial, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.17em;
 }
 
-.occasion-track {
-  display: flex;
-  width: max-content;
-  animation: occasion-scroll 42s linear infinite;
+.occasions-band .section-heading h2 {
+  max-width: 9ch;
+  font-size: clamp(3rem, 6vw, 5.25rem);
+  letter-spacing: -0.045em;
+  line-height: 0.96;
 }
 
-.occasion-carousel:hover .occasion-track,
-.occasion-carousel:focus-within .occasion-track {
-  animation-play-state: paused;
+.occasions-band .section-heading p {
+  max-width: 30ch;
+  margin-bottom: 0.3rem;
+  color: var(--dark-muted);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
 }
 
-.occasion-list {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
+.occasion-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-6);
   margin: 0;
-  padding: 0 var(--space-2);
+  padding: 0;
   list-style: none;
 }
 
-.occasion-list li {
-  flex: 0 0 auto;
-  padding: var(--space-3) var(--space-6);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  white-space: nowrap;
+.occasion-item {
+  position: relative;
+  grid-column: span 4;
+  min-height: 8.5rem;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-2);
+  border-top: 1px solid rgb(182 199 205 / 32%);
 }
 
-@keyframes occasion-scroll {
-  to {
-    transform: translateX(-50%);
-  }
+.occasion-item::after {
+  position: absolute;
+  bottom: 0;
+  left: 2.75rem;
+  width: 0;
+  height: 1px;
+  background: #83d2dd;
+  content: "";
+  transition: width 220ms ease;
+}
+
+.occasion-item > span {
+  padding-top: 0.3rem;
+  color: #83d2dd;
+  font-family: Arial, sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+
+.occasion-item h3 {
+  margin: 0;
+  color: var(--dark-text);
+  font-size: clamp(1.45rem, 2.5vw, 2.25rem);
+  letter-spacing: -0.03em;
+  transition: color 180ms ease;
+}
+
+.occasion-item:hover h3 {
+  color: #a4e1e9;
+}
+
+.occasion-item:hover::after {
+  width: min(35%, 8rem);
+}
+
+.occasion-item:nth-child(1),
+.occasion-item:nth-child(8),
+.occasion-item:nth-child(11) {
+  grid-column: span 5;
+}
+
+.occasion-item:nth-child(2),
+.occasion-item:nth-child(7) {
+  grid-column: span 3;
 }
 
 .work-card {
@@ -1485,6 +1563,14 @@ p {
 }
 
 @media (max-width: 850px) {
+  .occasion-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .occasion-grid .occasion-item {
+    grid-column: span 3;
+  }
+
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.8fr);
     gap: var(--space-8);
@@ -1702,6 +1788,23 @@ p {
     padding: var(--space-6);
   }
 
+  .occasions-band .section-heading {
+    display: block;
+  }
+
+  .occasion-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+
+  .occasion-grid .occasion-item {
+    grid-column: span 1;
+    min-height: 7rem;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-1);
+  }
+
   .portfolio-page .section-heading {
     display: block;
   }
@@ -1852,23 +1955,5 @@ p {
   .reveal-item {
     opacity: 1;
     transform: none;
-  }
-
-  .occasion-carousel {
-    overflow: visible;
-    mask-image: none;
-  }
-
-  .occasion-track {
-    width: auto;
-    animation: none;
-  }
-
-  .occasion-list {
-    flex-wrap: wrap;
-  }
-
-  .occasion-list-copy {
-    display: none;
   }
 }
