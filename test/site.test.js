@@ -15,7 +15,7 @@ const {
 
 const contentPath = path.join(__dirname, "..", "data", "content.json");
 
-test("exports an HTTP handler and keeps the test helpers available", async (t) => {
+test("exports an Express app and serves the public pages", async (t) => {
   assert.equal(typeof server, "function");
   assert.equal(typeof server.createApp, "function");
   const httpServer = http.createServer(server);
@@ -29,6 +29,13 @@ test("exports an HTTP handler and keeps the test helpers available", async (t) =
   const response = await fetch(`http://127.0.0.1:${port}/api/content`);
   assert.equal(response.status, 200);
   assert.equal((await response.json()).settings.studioName, "The Kormla Kay Studios");
+
+  const aboutPage = await fetch(`http://127.0.0.1:${port}/about.html`);
+  assert.equal(aboutPage.status, 200);
+  const aboutHtml = await aboutPage.text();
+  assert.match(aboutHtml, /Stories Worth Remembering/);
+  assert.match(aboutHtml, /founded by Kelvin Amegbor/);
+  assert.match(aboutHtml, /We don’t just capture moments/);
 });
 
 test("price updates keep package structure and reject invalid amounts", async () => {

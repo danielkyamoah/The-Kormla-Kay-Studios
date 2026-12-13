@@ -26,11 +26,12 @@ Set these server-side environment variables locally and in Vercel (Project Setti
 - `SUPABASE_SERVICE_ROLE_KEY`: the project service-role key. Keep it secret; never use a `NEXT_PUBLIC_` prefix or put it in browser code.
 - `SUPABASE_STORAGE_BUCKET`: optional; defaults to `portfolio`.
 
-The project deploy includes `/api/*` as a Vercel serverless function. In Vercel, also set `ADMIN_PASSWORD` to the exact admin password you want to use (at least 16 characters) for the Production environment, then redeploy so the function receives the new variables. If the password was changed, the old one will no longer work.
+Vercel detects the Express app exported from `server.js` and routes API requests to it. In Vercel, set `ADMIN_PASSWORD` to the exact admin password you want to use (at least 16 characters) for the Production environment, then redeploy so the app receives the new variables. If the password was changed, the old one will no longer work.
 
 ## Content
 
 - `data/content.json` contains the starting packages, prices and studio settings.
+- `/about.html` introduces the studio and its founder.
 - `/portfolio.html` shows all uploaded images; the home page shows up to four selected images.
 - `public/terms.html` contains the studio’s supplied booking terms and conditions. Review them with appropriate legal counsel before publishing them as final terms.
 
