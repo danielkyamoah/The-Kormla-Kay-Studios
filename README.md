@@ -1,10 +1,20 @@
 # The Kormla Kay Studios
 
-A small portfolio and booking website. It has no client-side framework. Package prices and studio settings start in `data/content.json`; portfolio uploads can be stored in Supabase Storage.
+A Node.js and Express website for the Kormla Kay Studios, a Ghana-based filmmaking and photography brand. The front end is plain HTML, CSS and JavaScript; there is no client-side framework.
+
+## Pages and features
+
+- `/` — home page with up to four featured-work images, services and prices with expandable package details, booking information, and an editorial occasions index.
+- `/portfolio.html` — full image gallery with event, corporate and portrait filters.
+- `/about.html` — the studio story and founder introduction.
+- `/terms.html` — supplied booking terms and conditions. Have these reviewed by legal counsel before treating them as final.
+- `/admin.html` — password-protected editing for studio details, package prices, add-ons and portfolio images.
+
+The occasions index covers weddings, funerals, birthdays, commercials, lifestyle videos, summits, conferences, expos and exhibitions, dinner events, music shows, and documentaries. It is a static, responsive layout, not a carousel. The shared navigation has an animated mobile menu and stays sticky while scrolling. Home-page sections use progressive reveal animations; content remains visible if JavaScript or the content API is unavailable. The site currently has no client testimonials or portfolio photographs. Add genuine material before launch; no client names, quotes or sample work have been invented.
 
 ## Run locally
 
-Use Node.js 20 or newer. In PowerShell:
+Use Node.js 20 or newer. From PowerShell:
 
 ```powershell
 npm install
@@ -12,33 +22,70 @@ $env:ADMIN_PASSWORD = "replace-this-with-a-long-unique-password"
 npm start
 ```
 
-Use a unique password with at least 16 characters. Keep it private and do not commit it. The site opens at `http://localhost:3000`; the password-protected studio admin is at `http://localhost:3000/admin.html`.
+The site runs at `http://localhost:3000`; the admin page is at `http://localhost:3000/admin.html`. The admin password must be at least 16 characters. It is independent of Supabase credentials. Do not commit the password or any service-role key.
 
-In the admin, enter the studio’s WhatsApp number with its country code, update package and add-on prices, and upload portfolio images. The public booking link stays unavailable until a number is saved. Images must be JPEG, PNG or WebP and no larger than 12 MB. Add descriptive alt text for each image.
+For local Supabase-backed image storage, set the Supabase variables in the same PowerShell session before `npm start`:
 
-## Supabase portfolio storage
+```powershell
+$env:SUPABASE_URL = "https://your-project-ref.supabase.co"
+$env:SUPABASE_SERVICE_ROLE_KEY = "your-server-only-service-role-key"
+$env:SUPABASE_STORAGE_BUCKET = "portfolio"
+```
 
-Create a Supabase project, then run [`supabase/schema.sql`](supabase/schema.sql) in its SQL Editor. This creates a public `portfolio` image bucket and a private-to-the-server metadata table. Public visitors can read images, but admin uploads and metadata changes go through the server.
+The project does not load `.env` files automatically. `.env` is ignored by Git, but setting a value there alone will not configure the local server.
 
-Set these server-side environment variables locally and in Vercel (Project Settings → Environment Variables):
+## Supabase image storage
 
-- `SUPABASE_URL`: the project URL.
-- `SUPABASE_SERVICE_ROLE_KEY`: the project service-role key. Keep it secret; never use a `NEXT_PUBLIC_` prefix or put it in browser code.
-- `SUPABASE_STORAGE_BUCKET`: optional; defaults to `portfolio`.
+1. Create a Supabase project.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) in the Supabase SQL Editor. It creates the public `portfolio` Storage bucket and the `public.portfolio_images` metadata table. The table grants access to the server's `service_role`; browser clients do not need or receive that key.
+3. Configure these server-side environment variables:
+   - `SUPABASE_URL` — the project's URL.
+   - `SUPABASE_SERVICE_ROLE_KEY` — the project's service-role key. Keep it secret; never add it to browser code or use a `NEXT_PUBLIC_` prefix.
+   - `SUPABASE_STORAGE_BUCKET` — optional; defaults to `portfolio`.
 
-Vercel detects the Express app exported from `server.js` and routes API requests to it. In Vercel, set `ADMIN_PASSWORD` to the exact admin password you want to use (at least 16 characters) for the Production environment, then redeploy so the app receives the new variables. If the password was changed, the old one will no longer work.
+When Supabase is configured, image bytes are uploaded to Storage using a short-lived signed upload URL; image metadata is stored in `portfolio_images`. This avoids sending large image files through a Vercel function. Images must be JPEG, PNG or WebP and no larger than 12 MB. Admins provide a title, alt text and category.
 
-## Content
+If Supabase cannot list portfolio metadata, the API still returns the site's core content so admin sign-in and service editing can continue. The response sets `portfolio` to `null` and includes `portfolioError`; the admin and public portfolio views display a warning. The server logs the underlying Supabase error. Check that the SQL schema was run and review the Vercel function logs for the exact Supabase response.
 
-- `data/content.json` contains the starting packages, prices and studio settings.
-- `/about.html` introduces the studio and its founder.
-- `/portfolio.html` shows all uploaded images; the home page shows up to four selected images.
-- `public/terms.html` contains the studio’s supplied booking terms and conditions. Review them with appropriate legal counsel before publishing them as final terms.
+Without Supabase, local development stores uploaded files in `public/uploads` and image metadata in `data/content.json`. This filesystem fallback is not durable on Vercel.
 
-The site currently has no client testimonials or portfolio photographs. Add genuine material through the admin before launch; no client names, quotes or sample work have been invented.
+## Admin and API
 
-## Deployment
+- `ADMIN_PASSWORD` is the admin sign-in secret; it is not connected to Supabase.
+- Admin sessions use a signed, HTTP-only, same-site cookie and do not rely on in-memory session state.
+- `GET /api/session` reports whether the browser has a valid admin session. An unauthenticated session is a normal `200` response with `authenticated: false`.
+- `GET /api/content` returns site settings, services and portfolio data. When portfolio storage is unavailable, inspect its `portfolioError` field.
+- Admin routes include `POST /api/admin/login`, `POST /api/admin/logout`, `PATCH /api/admin/settings`, `PATCH /api/admin/prices` and portfolio image upload/delete endpoints. Mutating requests use a CSRF token from the session response.
 
-`server.js` exports the Express app for Vercel and starts a listener when run locally. Admin sessions are signed and do not depend on process memory. When Supabase is configured, portfolio images and their metadata persist there. Studio settings and package prices still use `data/content.json`; changes to those values should not be made through a serverless deployment until they are moved to persistent storage.
+### Admin troubleshooting
 
-`npm test` runs the focused validation and admin API tests.
+1. In the browser's Network panel, inspect `GET /api/session`. If it fails, check the Vercel function logs and verify the deployment is running the Express app exported from `server.js`.
+2. If `/api/session` succeeds but the admin shows a portfolio warning, authentication is separate from the issue. Check the Supabase `portfolio_images` table, confirm `supabase/schema.sql` was run, then use Vercel function logs to identify the underlying Supabase error.
+3. If login responds that the password is incorrect, set `ADMIN_PASSWORD` in Vercel for the environment being tested. The value must match exactly and contain at least 16 characters.
+
+## Vercel deployment and persistence
+
+Vercel detects the Express app exported from the root `server.js`; no `vercel.json` is required. Add `ADMIN_PASSWORD`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in **Project Settings → Environment Variables** for Production (and separately for Preview or Development if needed). Add `SUPABASE_STORAGE_BUCKET` only if using a bucket name other than `portfolio`. Redeploy after changing environment variables.
+
+Important persistence limit: package prices, studio name and WhatsApp number are still read from and written to `data/content.json`. Vercel's serverless filesystem is not a durable store, so admin edits to these fields may disappear between invocations or deployments. Do not rely on production edits to these fields until they are moved to persistent storage. Supabase currently persists portfolio images and their metadata only.
+
+## Project layout
+
+- `server.js` — Express app, API routes, admin authentication and Supabase Storage integration.
+- `public/index.html`, `public/about.html`, `public/portfolio.html`, `public/terms.html` — public pages.
+- `public/styles.css` — shared responsive styling, mobile navigation, sticky header and page layouts.
+- `public/navigation.js` — shared mobile navigation behavior.
+- `public/app.js` — home-page content, booking link and reveal behavior.
+- `public/portfolio.js` — portfolio loading and filtering.
+- `public/admin.html`, `public/admin.js` — admin interface and API interactions.
+- `data/content.json` — starting site settings, services, prices and local portfolio metadata.
+- `supabase/schema.sql` — Storage bucket and portfolio metadata table setup.
+- `test/site.test.js` — API, authentication, storage and regression tests.
+
+## Tests
+
+Run the test suite with:
+
+```powershell
+npm test
+```
