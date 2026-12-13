@@ -123,6 +123,7 @@ function setCurrentSection() {
 }
 
 async function loadSite() {
+  observeReveals();
   try {
     const response = await fetch("/api/content");
     if (!response.ok) throw new Error("The site information could not be loaded.");
@@ -151,11 +152,13 @@ async function loadSite() {
       : `<p class="empty-message">The first photographs will appear here when the studio adds its work.</p>`;
     renderBooking(content.settings.whatsappNumber);
     setCurrentSection();
-    observeReveals();
+    observeReveals(featuredWork);
+    observeReveals(serviceList);
   } catch (error) {
     serviceList.innerHTML = `<p class="error-message">${escapeHTML(error.message)} Refresh the page to try again.</p>`;
     featuredWork.innerHTML = `<p class="error-message">The selected work could not be loaded.</p>`;
   }
 }
 
+document.documentElement.classList.add("js");
 loadSite();
