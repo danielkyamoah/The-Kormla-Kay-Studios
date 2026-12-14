@@ -52,7 +52,7 @@ function renderService(service) {
     : "";
 
   return `
-    <section class="service-group reveal-item" id="service-${escapeHTML(service.id)}" aria-labelledby="heading-${escapeHTML(service.id)}">
+    <section class="service-group" id="service-${escapeHTML(service.id)}" aria-labelledby="heading-${escapeHTML(service.id)}">
       <div class="service-intro">
         <h3 id="heading-${escapeHTML(service.id)}">${escapeHTML(service.title)}</h3>
         <p>${escapeHTML(service.intro)}</p>
@@ -97,7 +97,7 @@ function observeReveals(root = document) {
       entry.target.classList.add("is-visible");
       observer.unobserve(entry.target);
     });
-  }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+  }, { threshold: 0, rootMargin: "0px 0px 18% 0px" });
 
   elements.forEach((element) => observer.observe(element));
 }
@@ -151,7 +151,7 @@ async function loadSite() {
       ? `<p class="error-message">${escapeHTML(content.portfolioError)}</p>`
       : selectedImages.length
         ? selectedImages.map((image, index) => imageCard(image, `featured-card featured-card-${index + 1}`)).join("")
-        : `<p class="empty-message">The first photographs will appear here when the studio adds its work.</p>`;
+        : `<p class="empty-message">A short selection will appear here. The wider collection is on Instagram.</p>`;
     renderBooking(content.settings.whatsappNumber);
     setCurrentSection();
     observeReveals(featuredWork);

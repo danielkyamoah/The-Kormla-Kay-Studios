@@ -226,7 +226,7 @@ test("admin API authenticates, protects updates and persists studio settings", a
   ], { type: "image/png" }), "event.png");
   imageForm.append("title", "Test event frame");
   imageForm.append("alt", "A test image for an event");
-  imageForm.append("category", "event");
+  imageForm.append("category", "wedding");
   imageForm.append("featured", "true");
   const imageUpload = await fetch(`${baseUrl}/api/admin/images`, {
     method: "POST",
@@ -401,7 +401,7 @@ test("Supabase portfolio uploads and metadata remain available across app instan
       contentType: "image/png",
       title: "Test event frame",
       alt: "A test image for an event",
-      category: "event",
+      category: "wedding",
       featured: true
     })
   });

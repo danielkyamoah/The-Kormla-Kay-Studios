@@ -25,20 +25,21 @@ function renderPortfolio(images, activeCategory = "all") {
         <figcaption>${escapeHTML(image.title)}</figcaption>
       </figure>`;
     }).join("")
-    : `<p class="empty-message portfolio-empty">Portfolio images will appear here after the studio adds its work.</p>`;
+    : `<p class="empty-message portfolio-empty">No pictures in this collection yet. A short selection will be added here.</p>`;
 }
 
 function renderFilters(images) {
   const categories = [
     { id: "all", label: "All work" },
-    { id: "event", label: "Events" },
+    { id: "wedding", label: "Weddings" },
+    { id: "funeral", label: "Funerals" },
     { id: "corporate", label: "Corporate" },
-    { id: "portrait", label: "Portraits" }
-  ].filter((category) => category.id === "all" || images.some((image) => image.category === category.id));
+    { id: "other", label: "Others" }
+  ];
   portfolioFilters.innerHTML = categories.map((category, index) =>
     `<button type="button" class="filter-button${index === 0 ? " is-active" : ""}" data-category="${category.id}" aria-pressed="${index === 0}">${category.label}</button>`
   ).join("");
-  portfolioFilters.hidden = images.length === 0;
+  portfolioFilters.hidden = false;
 
   portfolioFilters.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-category]");

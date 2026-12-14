@@ -5,12 +5,12 @@ A Node.js and Express website for the Kormla Kay Studios, a Ghana-based filmmaki
 ## Pages and features
 
 - `/` — home page with up to four featured-work images, services and prices with expandable package details, booking information, and an editorial occasions index.
-- `/portfolio.html` — full image gallery with event, corporate and portrait filters.
+- `/portfolio.html` — image gallery with wedding, funeral, corporate and other filters, plus a link to the studio Instagram.
 - `/about.html` — the studio story and founder introduction.
 - `/terms.html` — supplied booking terms and conditions. Have these reviewed by legal counsel before treating them as final.
 - `/admin.html` — password-protected editing for studio details, package prices, add-ons and portfolio images.
 
-The occasions index covers weddings, funerals, birthdays, commercials, lifestyle videos, summits, conferences, expos and exhibitions, dinner events, music shows, and documentaries. It is a static, responsive layout, not a carousel. The shared navigation has an animated mobile menu and stays sticky while scrolling. Home-page sections use progressive reveal animations; content remains visible if JavaScript or the content API is unavailable. The site currently has no client testimonials or portfolio photographs. Add genuine material before launch; no client names, quotes or sample work have been invented.
+The occasions index covers weddings, funerals, birthdays, commercials, lifestyle videos, summits, conferences, expos and exhibitions, dinner events, music shows, and documentaries. It is a static, responsive layout, not a carousel. The shared navigation has an animated mobile menu and stays sticky while scrolling. Home-page sections use progressive reveal animations; the services and prices stay visible while scrolling. Content remains visible if JavaScript or the content API is unavailable. The site currently has no client testimonials or portfolio photographs. Add a short genuine selection through the admin page so Supabase can store it. Visitors can see the wider collection on Instagram. No client names, quotes or sample work have been invented.
 
 ## Run locally
 

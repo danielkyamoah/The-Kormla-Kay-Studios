@@ -489,8 +489,33 @@ p {
   grid-column: span 6;
 }
 
-.portfolio-preview-link {
+.work-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
   margin-top: var(--space-8);
+}
+
+.portfolio-preview-link {
+  margin-top: 0;
+}
+
+.instagram-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.instagram-callout p {
+  max-width: 42ch;
+  margin: 0;
 }
 
 .portfolio-page {

@@ -10,7 +10,7 @@ const DEFAULT_DATA_PATH = path.join(ROOT, "data", "content.json");
 const DEFAULT_UPLOAD_DIR = path.join(ROOT, "public", "uploads");
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
-const ALLOWED_CATEGORIES = new Set(["event", "corporate", "portrait"]);
+const ALLOWED_CATEGORIES = new Set(["wedding", "funeral", "corporate", "other"]);
 const IMAGE_EXTENSIONS = {
   "image/jpeg": ".jpg",
   "image/png": ".png",
