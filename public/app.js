@@ -90,7 +90,9 @@ function imageCard(image, className = "") {
   const source = escapeHTML(image.url || `/uploads/${encodeURIComponent(image.fileName)}`);
   return `
     <figure class="work-card ${className}">
-      <img src="${source}" alt="${escapeHTML(image.alt)}" width="1200" height="900" loading="lazy">
+      <div class="work-card-image-frame">
+        <img src="${source}" alt="${escapeHTML(image.alt)}" loading="lazy">
+      </div>
       <figcaption>${escapeHTML(image.title)}</figcaption>
     </figure>`;
 }
