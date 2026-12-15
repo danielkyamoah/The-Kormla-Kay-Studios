@@ -2,11 +2,20 @@ const loginPanel = document.querySelector("#login-panel");
 const adminTools = document.querySelector("#admin-tools");
 const loginForm = document.querySelector("#login-form");
 const loginMessage = document.querySelector("#login-message");
+const passwordVisibility = document.querySelector("#password-visibility");
 const priceEditor = document.querySelector("#price-editor");
 const addOnEditor = document.querySelector("#addon-editor");
 let csrfToken = "";
 let imageUploadMode = "multipart";
 let siteContent = null;
+
+passwordVisibility.addEventListener("click", () => {
+  const passwordInput = document.querySelector("#admin-password");
+  const shouldShow = passwordInput.type === "password";
+  passwordInput.type = shouldShow ? "text" : "password";
+  passwordVisibility.setAttribute("aria-label", `${shouldShow ? "Hide" : "Show"} password`);
+  passwordVisibility.setAttribute("aria-pressed", String(shouldShow));
+});
 
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   "&": "&amp;",

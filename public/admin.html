@@ -29,7 +29,16 @@
         <h2 id="login-title">Sign in to manage the site</h2>
         <form id="login-form">
           <label for="admin-password">Admin password</label>
-          <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+          <div class="password-input-wrap">
+            <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+            <button class="password-visibility" id="password-visibility" type="button" aria-controls="admin-password" aria-label="Show password" aria-pressed="false">
+              <svg class="password-eye-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                <path class="password-eye-slash" d="M4 20 20 4" />
+              </svg>
+            </button>
+          </div>
           <button class="button admin-button" type="submit">Sign in</button>
         </form>
         <p class="form-message" id="login-message" role="status" aria-live="polite"></p>

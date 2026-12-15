@@ -52,7 +52,7 @@ function renderService(service) {
     : "";
 
   return `
-    <section class="service-group" id="service-${escapeHTML(service.id)}" aria-labelledby="heading-${escapeHTML(service.id)}">
+    <section class="service-group reveal-item" id="service-${escapeHTML(service.id)}" aria-labelledby="heading-${escapeHTML(service.id)}">
       <div class="service-intro">
         <h3 id="heading-${escapeHTML(service.id)}">${escapeHTML(service.title)}</h3>
         <p>${escapeHTML(service.intro)}</p>
