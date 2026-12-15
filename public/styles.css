@@ -575,9 +575,37 @@ p {
 }
 
 .about-page-heading {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: clamp(var(--space-8), 6vw, var(--space-16));
   padding-block: var(--space-8) var(--space-12);
   border-bottom: 1px solid var(--line);
 }
+
+.about-portrait-wrap {
+  width: 100%;
+  max-width: 28rem;
+  min-width: 0;
+}
+
+.about-portrait {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 48% 48% 0.75rem 0.75rem;
+  background: var(--surface-soft);
+}
+
+.about-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-portrait img { object-position: 50% 36%; }
 
 .about-eyebrow {
   margin-bottom: var(--space-4);
@@ -1799,7 +1827,14 @@ p {
   }
 
   .about-page-heading {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
     padding-block: var(--space-4) var(--space-8);
+  }
+
+  .about-portrait-wrap {
+    width: min(100%, 24rem);
+    margin-inline: auto;
   }
 
   .about-page-heading h1 {
