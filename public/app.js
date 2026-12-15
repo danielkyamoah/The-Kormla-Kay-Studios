@@ -9,6 +9,17 @@ let currentFeaturedImages = [];
 let currentFeaturedIndex = 0;
 let currentFeaturedCategory = "all";
 let allFeaturedImages = [];
+const testimonialStack = document.querySelector("#testimonial-stack");
+const testimonialNext = document.querySelector("#testimonial-next");
+const testimonialStackStatus = document.querySelector("#testimonial-stack-status");
+let testimonialFrontIndex = 2;
+
+testimonialNext?.addEventListener("click", () => {
+  if (!testimonialStack?.firstElementChild) return;
+  testimonialStack.append(testimonialStack.firstElementChild);
+  testimonialFrontIndex = (testimonialFrontIndex + 1) % 3;
+  testimonialStackStatus.textContent = `Showing client message ${testimonialFrontIndex + 1} of 3`;
+});
 
 const featuredCategories = [
   { id: "all", label: "All work" },

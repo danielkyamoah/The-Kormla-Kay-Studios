@@ -142,7 +142,25 @@
           <h2 id="testimonials-title">Client words</h2>
           <p>Notes from people who have trusted the studio with their day.</p>
         </div>
-        <p class="empty-message testimonial-empty">Client testimonials will be added when they’re available.</p>
+        <div class="testimonial-stack-wrap">
+          <div class="testimonial-stack" id="testimonial-stack" aria-label="Client testimonial images">
+            <figure class="testimonial-card reveal-item" data-image-viewer-trigger role="button" tabindex="0" aria-label="Open the first client testimonial full size">
+              <img src="/images/testimonials/testimonial-01.jpg" alt="Client message praising the finished video and the care put into the work" width="1169" height="810" loading="lazy" decoding="async">
+            </figure>
+            <figure class="testimonial-card reveal-item" data-image-viewer-trigger role="button" tabindex="0" aria-label="Open the second client testimonial full size">
+              <img src="/images/testimonials/testimonial-02.jpg" alt="Client messages praising a ceremony video; contact numbers are obscured" width="1170" height="2286" loading="lazy" decoding="async">
+            </figure>
+            <figure class="testimonial-card reveal-item" data-image-viewer-trigger role="button" tabindex="0" aria-label="Open the third client testimonial full size">
+              <img src="/images/testimonials/testimonial-03.jpg" alt="Client messages complimenting the studio’s photography work" width="1170" height="1721" loading="lazy" decoding="async">
+            </figure>
+          </div>
+          <div class="testimonial-controls">
+            <button class="button button-light" id="testimonial-next" type="button" aria-controls="testimonial-stack">
+              Bring next card forward <span aria-hidden="true">↻</span>
+            </button>
+            <span class="visually-hidden" id="testimonial-stack-status" aria-live="polite">Showing client message 3 of 3</span>
+          </div>
+        </div>
       </section>
 
       <section class="booking-band reveal" id="booking" aria-labelledby="booking-title">

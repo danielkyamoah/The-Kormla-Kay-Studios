@@ -1431,14 +1431,170 @@ p {
 }
 
 .testimonials-section {
-  min-height: 22rem;
+  min-height: 0;
 }
 
-.testimonial-empty {
-  min-height: 7rem;
-  display: flex;
-  align-items: center;
+.testimonial-stack-wrap {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+}
+
+.testimonial-stack {
+  position: relative;
+  isolation: isolate;
+  height: clamp(38rem, 53vw, 48rem);
+  perspective: 1500px;
+}
+
+.testimonial-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(84%, 30rem);
+  max-height: calc(100% - 1rem);
+  margin: 0;
+  overflow: hidden;
+  cursor: zoom-in;
   border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: 0 30px 70px rgba(16, 35, 44, 0.24);
+  transform-origin: 50% 90%;
+  transition: transform 1050ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 850ms ease, opacity 850ms ease, box-shadow 550ms ease;
+  transition-delay: 0ms;
+}
+
+.testimonial-card[data-image-viewer-trigger]:focus-visible {
+  z-index: 6;
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 4px;
+}
+
+.testimonial-card:nth-child(1) {
+  --stack-x: -76px;
+  --stack-y: 28px;
+  --stack-rotation: -14deg;
+  --stack-scale: 0.8;
+  z-index: 1;
+}
+
+.testimonial-card:nth-child(2) {
+  --stack-x: 68px;
+  --stack-y: 14px;
+  --stack-rotation: 12deg;
+  --stack-scale: 0.87;
+  z-index: 2;
+}
+
+.testimonial-card:nth-child(3) {
+  --stack-x: 0px;
+  --stack-y: -8px;
+  --stack-rotation: -2deg;
+  --stack-scale: 0.98;
+  z-index: 3;
+}
+
+.js .testimonial-card.reveal-item {
+  opacity: 0;
+  filter: blur(14px);
+  transform: translate(calc(-50% + var(--stack-x)), calc(-50% + var(--stack-y) + 110px)) rotate(var(--stack-rotation)) scale(0.58);
+  transition: opacity 850ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 850ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1050ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 550ms ease;
+  transition-delay: 0ms;
+  will-change: opacity, transform, filter, z-index;
+}
+
+.js .testimonial-card.reveal-item:nth-child(2) {
+  transition-delay: 140ms;
+}
+
+.js .testimonial-card.reveal-item:nth-child(3) {
+  transition-delay: 280ms;
+}
+
+.js .testimonial-card.reveal-item.is-visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate(calc(-50% + var(--stack-x)), calc(-50% + var(--stack-y))) rotate(var(--stack-rotation)) scale(var(--stack-scale));
+}
+
+.testimonial-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(44rem, calc(100vh - 12rem));
+  object-fit: contain;
+  transition: transform 850ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .js .testimonial-card.reveal-item:last-child.is-visible:hover {
+    z-index: 5;
+    transform: translate(calc(-50% + var(--stack-x)), calc(-50% + var(--stack-y) - 10px)) rotate(var(--stack-rotation)) scale(1.025);
+    box-shadow: 0 38px 90px rgba(16, 35, 44, 0.34);
+    transition-delay: 0ms;
+  }
+
+  .testimonial-card:last-child.is-visible:hover img {
+    transform: scale(1.025);
+  }
+}
+
+.testimonial-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-8);
+}
+
+.testimonial-controls .button {
+  gap: var(--space-3);
+  padding-inline: var(--space-8);
+  box-shadow: 0 12px 28px rgba(0, 63, 75, 0.24);
+}
+
+.testimonial-controls .button span {
+  font-size: 1.4em;
+  line-height: 1;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.testimonial-controls .button:hover span {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 760px) {
+  .testimonial-stack {
+    height: clamp(32rem, 86vw, 44rem);
+  }
+
+  .testimonial-card {
+    width: min(84%, 28rem);
+  }
+
+  .testimonial-card:nth-child(1) {
+    --stack-x: -34px;
+    --stack-rotation: -10deg;
+  }
+
+  .testimonial-card:nth-child(2) {
+    --stack-x: 32px;
+    --stack-rotation: 9deg;
+  }
+
+  .testimonial-card img {
+    max-height: calc(100vh - 14rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-card,
+  .testimonial-card img,
+  .testimonial-controls .button span {
+    transition: none;
+  }
 }
 
 .booking-band {
