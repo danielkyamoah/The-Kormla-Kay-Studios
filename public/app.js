@@ -7,6 +7,8 @@ const featuredNext = document.querySelector("#featured-next");
 const featuredCarouselStatus = document.querySelector("#featured-carousel-status");
 let currentFeaturedImages = [];
 let currentFeaturedIndex = 0;
+let currentFeaturedCategory = "all";
+let allFeaturedImages = [];
 
 const featuredCategories = [
   { id: "all", label: "All work" },
@@ -112,18 +114,20 @@ async function getPortfolioImages(apiImages) {
 
 function showFeaturedSlide(index) {
   if (!currentFeaturedImages.length) return;
-  currentFeaturedIndex = (index + currentFeaturedImages.length) % currentFeaturedImages.length;
+  currentFeaturedIndex = Math.max(0, Math.min(index, currentFeaturedImages.length - 1));
   featuredWork.style.transform = `translateX(-${currentFeaturedIndex * 100}%)`;
   featuredWork.querySelectorAll(".carousel-slide").forEach((slide, slideIndex) => {
     slide.setAttribute("aria-hidden", String(slideIndex !== currentFeaturedIndex));
     slide.inert = slideIndex !== currentFeaturedIndex;
   });
-  featuredCarouselStatus.textContent = `Image ${currentFeaturedIndex + 1} of ${currentFeaturedImages.length}: ${currentFeaturedImages[currentFeaturedIndex].title}`;
-  featuredPrevious.disabled = currentFeaturedImages.length < 2;
-  featuredNext.disabled = currentFeaturedImages.length < 2;
+  const categoryLabel = featuredCategories.find((category) => category.id === currentFeaturedCategory)?.label || "Selected work";
+  featuredCarouselStatus.textContent = `${categoryLabel}: image ${currentFeaturedIndex + 1} of ${currentFeaturedImages.length}, ${currentFeaturedImages[currentFeaturedIndex].title}`;
+  featuredPrevious.disabled = currentFeaturedImages.length === 0;
+  featuredNext.disabled = currentFeaturedImages.length === 0;
 }
 
 function renderFeaturedWork(images, category = "all") {
+  currentFeaturedCategory = category;
   currentFeaturedImages = category === "all"
     ? images.filter((image) => image.featured).slice(0, 4)
     : images.filter((image) => image.category === category).slice(0, 4);
@@ -138,17 +142,43 @@ function renderFeaturedWork(images, category = "all") {
   showFeaturedSlide(0);
 }
 
-featuredPrevious.addEventListener("click", () => showFeaturedSlide(currentFeaturedIndex - 1));
-featuredNext.addEventListener("click", () => showFeaturedSlide(currentFeaturedIndex + 1));
+function activateFeaturedCategory(category, direction = 1) {
+  featuredFilters.querySelectorAll("button[data-category]").forEach((button) => {
+    const active = button.dataset.category === category;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  renderFeaturedWork(allFeaturedImages, category);
+  if (direction < 0) showFeaturedSlide(currentFeaturedImages.length - 1);
+}
+
+function advanceFeaturedSlide(direction) {
+  if (!currentFeaturedImages.length) return;
+  const nextIndex = currentFeaturedIndex + direction;
+  if (nextIndex >= 0 && nextIndex < currentFeaturedImages.length) {
+    showFeaturedSlide(nextIndex);
+    return;
+  }
+
+  const categories = featuredCategories.filter((category) => category.id !== "all").map((category) => category.id);
+  const categoryIndex = categories.indexOf(currentFeaturedCategory);
+  const nextCategory = currentFeaturedCategory === "all"
+    ? (direction > 0 ? categories[0] : categories[categories.length - 1])
+    : categories[(categoryIndex + direction + categories.length) % categories.length];
+  activateFeaturedCategory(nextCategory, direction);
+}
+
+featuredPrevious.addEventListener("click", () => advanceFeaturedSlide(-1));
+featuredNext.addEventListener("click", () => advanceFeaturedSlide(1));
 
 const carouselViewport = document.querySelector(".featured-carousel-viewport");
 carouselViewport.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft") {
     event.preventDefault();
-    showFeaturedSlide(currentFeaturedIndex - 1);
+    advanceFeaturedSlide(-1);
   } else if (event.key === "ArrowRight") {
     event.preventDefault();
-    showFeaturedSlide(currentFeaturedIndex + 1);
+    advanceFeaturedSlide(1);
   }
 });
 
@@ -159,11 +189,12 @@ carouselViewport.addEventListener("touchstart", (event) => {
 carouselViewport.addEventListener("touchend", (event) => {
   if (carouselTouchStartX === null) return;
   const distance = event.changedTouches[0].clientX - carouselTouchStartX;
-  if (Math.abs(distance) > 45) showFeaturedSlide(currentFeaturedIndex + (distance < 0 ? 1 : -1));
+  if (Math.abs(distance) > 45) advanceFeaturedSlide(distance < 0 ? 1 : -1);
   carouselTouchStartX = null;
 }, { passive: true });
 
 function renderFeaturedFilters(images) {
+  allFeaturedImages = images;
   featuredFilters.innerHTML = featuredCategories.map((category, index) =>
     `<button type="button" class="filter-button${index === 0 ? " is-active" : ""}" data-category="${category.id}" aria-pressed="${index === 0}">${category.label}</button>`
   ).join("");
@@ -171,12 +202,7 @@ function renderFeaturedFilters(images) {
   featuredFilters.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-category]");
     if (!button) return;
-    featuredFilters.querySelectorAll("button").forEach((item) => {
-      const active = item === button;
-      item.classList.toggle("is-active", active);
-      item.setAttribute("aria-pressed", String(active));
-    });
-    renderFeaturedWork(images, button.dataset.category);
+    activateFeaturedCategory(button.dataset.category);
   });
 
   renderFeaturedWork(images);
