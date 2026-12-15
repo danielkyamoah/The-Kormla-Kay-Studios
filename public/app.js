@@ -90,11 +90,24 @@ function imageCard(image, className = "") {
   const source = escapeHTML(image.url || `/uploads/${encodeURIComponent(image.fileName)}`);
   return `
     <figure class="work-card ${className}">
-      <div class="work-card-image-frame">
-        <img src="${source}" alt="${escapeHTML(image.alt)}" loading="lazy">
-      </div>
+      <button class="work-card-image-frame" type="button" aria-label="View full size: ${escapeHTML(image.alt)}">
+        <img src="${source}" alt="${escapeHTML(image.alt)}" loading="lazy" draggable="false">
+      </button>
       <figcaption>${escapeHTML(image.title)}</figcaption>
     </figure>`;
+}
+
+async function getPortfolioImages(apiImages) {
+  let bundledImages = [];
+  try {
+    const response = await fetch("/assets/portfolio-web/portfolio.json");
+    if (response.ok) bundledImages = await response.json();
+  } catch {}
+  const uniqueImages = new Map();
+  [...bundledImages, ...(Array.isArray(apiImages) ? apiImages : [])].forEach((image) => {
+    uniqueImages.set(image.id || image.fileName, image);
+  });
+  return [...uniqueImages.values()];
 }
 
 function showFeaturedSlide(index) {
@@ -103,6 +116,7 @@ function showFeaturedSlide(index) {
   featuredWork.style.transform = `translateX(-${currentFeaturedIndex * 100}%)`;
   featuredWork.querySelectorAll(".carousel-slide").forEach((slide, slideIndex) => {
     slide.setAttribute("aria-hidden", String(slideIndex !== currentFeaturedIndex));
+    slide.inert = slideIndex !== currentFeaturedIndex;
   });
   featuredCarouselStatus.textContent = `Image ${currentFeaturedIndex + 1} of ${currentFeaturedImages.length}: ${currentFeaturedImages[currentFeaturedIndex].title}`;
   featuredPrevious.disabled = currentFeaturedImages.length < 2;
@@ -230,7 +244,7 @@ async function loadSite() {
     document.title = `${name} — stories kept in frame`;
     serviceList.innerHTML = content.services.map(renderService).join("");
 
-    const images = Array.isArray(content.portfolio) ? content.portfolio : [];
+    const images = await getPortfolioImages(content.portfolio);
     const heroImage = images.find((image) => image.featured) || images[0];
     if (heroImage) {
       const heroFrame = document.querySelector("#hero-frame");
@@ -238,17 +252,22 @@ async function loadSite() {
       heroFrame.innerHTML = `<img src="${heroSource}" alt="${escapeHTML(heroImage.alt)}" width="1200" height="1500" fetchpriority="high"><span class="frame-corner frame-corner-top" aria-hidden="true"></span><span class="frame-corner frame-corner-bottom" aria-hidden="true"></span>`;
     }
 
-    if (content.portfolioError) {
-      featuredWork.innerHTML = `<p class="error-message">${escapeHTML(content.portfolioError)}</p>`;
-    } else {
-      renderFeaturedFilters(images);
-    }
+    renderFeaturedFilters(images);
     renderBooking(content.settings.whatsappNumber);
     setCurrentSection();
     observeReveals(serviceList);
   } catch (error) {
     serviceList.innerHTML = `<p class="error-message">${escapeHTML(error.message)} Refresh the page to try again.</p>`;
-    featuredWork.innerHTML = `<p class="error-message">The selected work could not be loaded.</p>`;
+    getPortfolioImages([]).then((images) => {
+      const heroImage = images.find((image) => image.featured) || images[0];
+      if (heroImage) {
+        const heroSource = escapeHTML(heroImage.url || `/uploads/${encodeURIComponent(heroImage.fileName)}`);
+        document.querySelector("#hero-frame").innerHTML = `<img src="${heroSource}" alt="${escapeHTML(heroImage.alt)}" width="1200" height="1500" fetchpriority="high"><span class="frame-corner frame-corner-top" aria-hidden="true"></span><span class="frame-corner frame-corner-bottom" aria-hidden="true"></span>`;
+      }
+      renderFeaturedFilters(images);
+    }).catch(() => {
+      featuredWork.innerHTML = `<p class="error-message">The selected work could not be loaded.</p>`;
+    });
   }
 }
 

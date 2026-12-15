@@ -21,13 +21,26 @@ function renderPortfolio(images, activeCategory = "all") {
     ? filtered.map((image, index) => {
       const source = escapeHTML(image.url || `/uploads/${encodeURIComponent(image.fileName)}`);
       return `<figure class="work-card portfolio-card portfolio-card-${index % 4 + 1}">
-        <div class="work-card-image-frame">
-          <img src="${source}" alt="${escapeHTML(image.alt)}" loading="lazy">
-        </div>
+        <button class="work-card-image-frame" type="button" aria-label="View full size: ${escapeHTML(image.alt)}">
+          <img src="${source}" alt="${escapeHTML(image.alt)}" loading="lazy" draggable="false">
+        </button>
         <figcaption>${escapeHTML(image.title)}</figcaption>
       </figure>`;
     }).join("")
     : `<p class="empty-message portfolio-empty">No pictures in this collection yet. A short selection will be added here.</p>`;
+}
+
+async function getPortfolioImages(apiImages) {
+  let bundledImages = [];
+  try {
+    const response = await fetch("/assets/portfolio-web/portfolio.json");
+    if (response.ok) bundledImages = await response.json();
+  } catch {}
+  const uniqueImages = new Map();
+  [...bundledImages, ...(Array.isArray(apiImages) ? apiImages : [])].forEach((image) => {
+    uniqueImages.set(image.id || image.fileName, image);
+  });
+  return [...uniqueImages.values()];
 }
 
 function renderFilters(images) {
@@ -60,18 +73,19 @@ async function loadPortfolio() {
     const response = await fetch("/api/content");
     if (!response.ok) throw new Error("The portfolio could not be loaded. Refresh the page to try again.");
     const content = await response.json();
-    if (content.portfolioError) {
-      portfolioFilters.hidden = true;
-      portfolioCount.textContent = "The portfolio is temporarily unavailable.";
-      portfolioGrid.innerHTML = `<p class="error-message">${escapeHTML(content.portfolioError)}</p>`;
-      return;
-    }
-    const images = Array.isArray(content.portfolio) ? content.portfolio : [];
+    const images = await getPortfolioImages(content.portfolio);
     renderFilters(images);
     renderPortfolio(images);
   } catch (error) {
-    portfolioCount.textContent = "The portfolio could not be loaded.";
-    portfolioGrid.innerHTML = `<p class="error-message">${escapeHTML(error.message)}</p>`;
+    const images = await getPortfolioImages([]);
+    if (images.length) {
+      renderFilters(images);
+      renderPortfolio(images);
+      portfolioCount.textContent = "Showing the selected studio collection.";
+    } else {
+      portfolioCount.textContent = "The portfolio could not be loaded.";
+      portfolioGrid.innerHTML = `<p class="error-message">${escapeHTML(error.message)}</p>`;
+    }
   }
 }
 
