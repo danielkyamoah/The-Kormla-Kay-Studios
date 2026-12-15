@@ -615,6 +615,12 @@ function createApp(options = {}) {
     }
     if (error.status) return response.status(error.status).json({ error: error.message });
     console.error(error);
+    if (request.path.startsWith("/api/admin/images") &&
+        /^Supabase request failed \(\d+\):/.test(error.message || "")) {
+      return response.status(502).json({
+        error: `Supabase could not complete the portfolio upload. ${error.message}`
+      });
+    }
     response.status(500).json({ error: "The request could not be completed. Please try again." });
   });
 
