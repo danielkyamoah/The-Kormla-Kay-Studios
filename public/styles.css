@@ -506,16 +506,36 @@ p {
   position: relative;
 }
 
-.home-page > section + section::before {
+.home-page > section + section::after {
   position: absolute;
   z-index: 1;
-  top: 0;
+  top: var(--space-4);
   right: max(var(--page-gutter), calc((100% - var(--content-width)) / 2));
   left: max(var(--page-gutter), calc((100% - var(--content-width)) / 2));
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(101, 121, 129, 0.28) 12%, rgba(101, 121, 129, 0.28) 88%, transparent);
+  background: linear-gradient(90deg, transparent, rgba(70, 89, 99, 0.48) 12%, rgba(70, 89, 99, 0.48) 88%, transparent);
   content: "";
   pointer-events: none;
+}
+
+.home-page > .occasions-band::after,
+.home-page > .booking-band::after {
+  background: linear-gradient(90deg, transparent, rgba(245, 248, 249, 0.4) 12%, rgba(245, 248, 249, 0.4) 88%, transparent);
+}
+
+a.approach-story-link:not(.button):not(.wordmark):not(.footer-links a) {
+  color: var(--accent-strong);
+  font-weight: 700;
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+a.approach-story-link:not(.button):not(.wordmark):not(.footer-links a):hover,
+a.approach-story-link:not(.button):not(.wordmark):not(.footer-links a):focus-visible {
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.42em;
 }
 
 .section-heading {
