@@ -32,9 +32,9 @@
   --space-16: 4rem;
   --space-24: 6rem;
   --space-32: 8rem;
-  --radius-small: 0.25rem;
-  --radius-medium: 0.6rem;
-  --radius-large: 1rem;
+  --radius-small: 0.55rem;
+  --radius-medium: 0.85rem;
+  --radius-large: 1.25rem;
   --content-width: 82rem;
   --page-gutter: clamp(1rem, 5vw, 4rem);
   --focus-ring: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent);
@@ -108,6 +108,17 @@ a,
 button,
 summary,
 input,
+select,
+textarea {
+  transition-property: color, background-color, border-color, box-shadow, transform, text-decoration-color;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
+
+a,
+button,
+summary,
+input,
 select {
   cursor: pointer;
 }
@@ -133,6 +144,11 @@ textarea {
 button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+button:not(:disabled):active,
+.button:active {
+  transform: scale(0.98);
 }
 
 img {
@@ -181,6 +197,18 @@ p {
 
 .skip-link:focus {
   transform: translateY(0);
+}
+
+.about-page,
+.portfolio-page,
+.terms-main,
+.admin-main {
+  animation: page-content-arrive 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes page-content-arrive {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .site-header {
@@ -481,7 +509,7 @@ p {
 .featured-carousel-viewport {
   min-width: 0;
   overflow: hidden;
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-medium);
 }
 
 .carousel-arrow {
@@ -579,6 +607,7 @@ p {
   margin-bottom: var(--space-8);
   padding: var(--space-6);
   border: 1px solid var(--line);
+  border-radius: var(--radius-large);
   background: var(--surface);
 }
 
@@ -893,6 +922,11 @@ p {
 .work-card {
   min-width: 0;
   margin: 0;
+  transition: transform 220ms ease;
+}
+
+.work-card:hover {
+  transform: translateY(-3px);
 }
 
 .work-card-image-frame {
@@ -903,6 +937,7 @@ p {
   overflow: hidden;
   padding: 0;
   border: 0;
+  border-radius: var(--radius-medium);
   font: inherit;
   cursor: zoom-in;
   background: var(--surface-soft);
@@ -918,6 +953,12 @@ p {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.work-card-image-frame:hover img,
+.work-card-image-frame:focus-visible img {
+  transform: scale(1.025);
 }
 
 .image-viewer {
@@ -1056,7 +1097,7 @@ p {
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--dark-muted);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-medium);
   background: transparent;
   color: var(--dark-text);
   transition: color 180ms ease, background-color 180ms ease;
@@ -1399,7 +1440,7 @@ p {
   justify-content: center;
   padding: var(--space-3) var(--space-6);
   border: 1px solid transparent;
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-medium);
   font-size: 1.1rem;
   text-decoration: none;
   transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
@@ -1644,7 +1685,20 @@ p {
 .admin-panel {
   margin-top: var(--space-6);
   padding: clamp(var(--space-4), 5vw, var(--space-8));
+  border-radius: var(--radius-large);
   background: var(--surface);
+  box-shadow: 0 5px 18px rgba(16, 35, 44, 0.06);
+  animation: admin-panel-arrive 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition: box-shadow 200ms ease;
+}
+
+.admin-panel:hover {
+  box-shadow: 0 10px 26px rgba(16, 35, 44, 0.1);
+}
+
+@keyframes admin-panel-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .admin-panel h2 {
@@ -1780,7 +1834,7 @@ p {
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--line);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-medium);
   background: transparent;
   color: var(--text);
 }
@@ -1867,7 +1921,16 @@ p {
 
 .admin-image {
   min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-medium);
   background: var(--bg);
+  box-shadow: 0 3px 12px rgba(16, 35, 44, 0.07);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.admin-image:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(16, 35, 44, 0.13);
 }
 
 .admin-image img {
@@ -2360,5 +2423,27 @@ p {
 
   .package-details summary::after {
     transition: none;
+  }
+
+  .work-card:hover,
+  .admin-image:hover,
+  button:not(:disabled):active,
+  .button:active {
+    transform: none;
+  }
+
+  .button:hover,
+  .portfolio-reel-links a:hover {
+    transform: none;
+  }
+
+  .carousel-arrow:hover:not(:disabled),
+  .carousel-arrow:focus-visible {
+    transform: translateY(-50%);
+  }
+
+  .work-card-image-frame:hover img,
+  .work-card-image-frame:focus-visible img {
+    transform: none;
   }
 }
