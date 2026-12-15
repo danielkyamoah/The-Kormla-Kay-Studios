@@ -10,16 +10,80 @@ let currentFeaturedIndex = 0;
 let currentFeaturedCategory = "all";
 let allFeaturedImages = [];
 const testimonialStack = document.querySelector("#testimonial-stack");
-const testimonialNext = document.querySelector("#testimonial-next");
 const testimonialStackStatus = document.querySelector("#testimonial-stack-status");
 let testimonialFrontIndex = 2;
+let testimonialPointer = null;
+let suppressTestimonialClick = false;
 
-testimonialNext?.addEventListener("click", () => {
-  if (!testimonialStack?.firstElementChild) return;
-  testimonialStack.append(testimonialStack.firstElementChild);
-  testimonialFrontIndex = (testimonialFrontIndex + 1) % 3;
-  testimonialStackStatus.textContent = `Showing client message ${testimonialFrontIndex + 1} of 3`;
-});
+function moveTestimonialStack(direction) {
+  if (!testimonialStack?.children.length) return;
+  if (direction > 0) {
+    testimonialStack.append(testimonialStack.firstElementChild);
+  } else {
+    testimonialStack.prepend(testimonialStack.lastElementChild);
+  }
+  testimonialFrontIndex = (testimonialFrontIndex + direction + testimonialStack.children.length) % testimonialStack.children.length;
+  testimonialStackStatus.textContent = `Showing client message ${testimonialFrontIndex + 1} of ${testimonialStack.children.length}`;
+}
+
+if (testimonialStack) {
+  testimonialStack.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    moveTestimonialStack(event.key === "ArrowRight" ? 1 : -1);
+  });
+
+  testimonialStack.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) return;
+    const card = event.target.closest(".testimonial-card");
+    if (!card) return;
+    testimonialPointer = {
+      id: event.pointerId,
+      card,
+      startX: event.clientX,
+      startY: event.clientY,
+      deltaX: 0,
+      deltaY: 0
+    };
+    testimonialStack.classList.add("is-dragging");
+  });
+
+  window.addEventListener("pointermove", (event) => {
+    if (!testimonialPointer || event.pointerId !== testimonialPointer.id) return;
+    testimonialPointer.deltaX = event.clientX - testimonialPointer.startX;
+    testimonialPointer.deltaY = event.clientY - testimonialPointer.startY;
+    if (Math.abs(testimonialPointer.deltaX) > 8 && Math.abs(testimonialPointer.deltaX) > Math.abs(testimonialPointer.deltaY)) {
+      testimonialPointer.card.style.translate = `${testimonialPointer.deltaX}px 0`;
+    }
+  });
+
+  const finishTestimonialPointer = (event, cancelled = false) => {
+    if (!testimonialPointer || event.pointerId !== testimonialPointer.id) return;
+    const pointer = testimonialPointer;
+    testimonialPointer = null;
+    testimonialStack.classList.remove("is-dragging");
+    const isSwipe = !cancelled && Math.abs(pointer.deltaX) > 48 &&
+      Math.abs(pointer.deltaX) > Math.abs(pointer.deltaY) * 1.2;
+    if (isSwipe) {
+      suppressTestimonialClick = true;
+      moveTestimonialStack(pointer.deltaX < 0 ? 1 : -1);
+      window.setTimeout(() => { suppressTestimonialClick = false; }, 150);
+    }
+    window.requestAnimationFrame(() => {
+      pointer.card.style.translate = "0px 0";
+      window.setTimeout(() => pointer.card.style.removeProperty("translate"), 900);
+    });
+  };
+
+  window.addEventListener("pointerup", (event) => finishTestimonialPointer(event));
+  window.addEventListener("pointercancel", (event) => finishTestimonialPointer(event, true));
+  testimonialStack.addEventListener("click", (event) => {
+    if (!suppressTestimonialClick) return;
+    suppressTestimonialClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+}
 
 const featuredCategories = [
   { id: "all", label: "All work" },
@@ -97,6 +161,93 @@ function renderService(service) {
       ${notes}
       ${styles}
     </section>`;
+}
+
+function renderMobileServiceInfo(service) {
+  const items = [
+    ...(service.addOns || []).map((item) => `${item.label}: ${item.price}`),
+    ...(service.notes || []),
+    ...(service.styles?.length ? [`Approach: ${service.styles.join(", ")}`] : [])
+  ];
+  if (!items.length) return `<span class="price-table-empty">—</span>`;
+  return `
+    <details class="mobile-service-info">
+      <summary>More for ${escapeHTML(service.title)}</summary>
+      <ul>${items.map((item) => `<li>${escapeHTML(item)}</li>`).join("")}</ul>
+    </details>`;
+}
+
+function renderMobileComparison(title, id, services) {
+  if (services.length < 2) return "";
+  const packageRows = services[0].packages.map((packageItem) => `
+    <tr>
+      <th scope="row">${escapeHTML(packageItem.name)}</th>
+      ${services.map((service) => {
+        const matchingPackage = service.packages.find((item) => item.id === packageItem.id);
+        if (!matchingPackage) return `<td><span class="price-table-empty">—</span></td>`;
+        const rates = matchingPackage.rates.map((rate) => `
+          <span class="mobile-package-rate">
+            <span>${escapeHTML(rate.label)}</span>
+            <strong>${formatPrice(rate.amount)}</strong>
+          </span>`).join("");
+        const inclusions = matchingPackage.inclusions.map((item) => `<li>${escapeHTML(item)}</li>`).join("");
+        return `
+          <td>
+            <div class="mobile-package-rates">${rates}</div>
+            <details class="mobile-package-inclusions">
+              <summary>What’s included</summary>
+              <ul>${inclusions}</ul>
+            </details>
+          </td>`;
+      }).join("")}
+    </tr>`).join("");
+
+  return `
+    <section class="mobile-price-group" aria-labelledby="mobile-comparison-title-${id}">
+      <div class="mobile-price-heading">
+        <h3 id="mobile-comparison-title-${id}">${escapeHTML(title)}</h3>
+        <p>Swipe sideways to compare the options.</p>
+      </div>
+      <div class="mobile-price-scroll" role="region" aria-label="${escapeHTML(title)} price comparison" tabindex="0">
+        <table class="mobile-price-table">
+          <caption class="visually-hidden">${escapeHTML(title)} prices by package</caption>
+          <thead>
+            <tr>
+              <th scope="col">Package</th>
+              ${services.map((service) => `<th scope="col">${escapeHTML(service.title)}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>${packageRows}</tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">More</th>
+              ${services.map((service) => `<td>${renderMobileServiceInfo(service)}</td>`).join("")}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderMobileComparisons(services) {
+  const groups = [
+    {
+      title: "Event coverage",
+      id: "event",
+      serviceIds: ["videography", "video-photography"]
+    },
+    {
+      title: "Corporate coverage",
+      id: "corporate",
+      serviceIds: ["corporate-videography", "corporate-video-photography"]
+    }
+  ];
+
+  return groups.map((group) => renderMobileComparison(
+    group.title,
+    group.id,
+    group.serviceIds.map((serviceId) => services.find((service) => service.id === serviceId)).filter(Boolean)
+  )).join("");
 }
 
 function imageCard(image, className = "") {
@@ -279,7 +430,9 @@ async function loadSite() {
     document.querySelector("#footer-name").textContent = name;
     document.querySelector("#current-year").textContent = new Date().getFullYear();
     document.title = `${name} — stories kept in frame`;
-    serviceList.innerHTML = content.services.map(renderService).join("");
+    serviceList.innerHTML = `
+      <div class="desktop-price-list">${content.services.map(renderService).join("")}</div>
+      <div class="mobile-price-list">${renderMobileComparisons(content.services)}</div>`;
 
     const images = await getPortfolioImages(content.portfolio);
     const heroImage = images.find((image) => image.featured) || images[0];

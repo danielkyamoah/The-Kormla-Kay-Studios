@@ -111,6 +111,23 @@ a {
   color: inherit;
 }
 
+a:not(.button):not(.wordmark):not(.footer-links a) {
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition-property: color, background-color, border-color, box-shadow, transform, text-decoration-color, text-underline-offset;
+  transition-duration: 260ms;
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+a:not(.button):not(.wordmark):not(.footer-links a):hover,
+a:not(.button):not(.wordmark):not(.footer-links a):focus-visible,
+a:not(.button):not(.wordmark):not(.footer-links a)[aria-current="location"] {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.36em;
+}
+
 a,
 button,
 summary,
@@ -483,6 +500,22 @@ p {
 
 .section {
   padding-block: clamp(var(--space-12), 9vw, var(--space-24));
+}
+
+.home-page > section + section {
+  position: relative;
+}
+
+.home-page > section + section::before {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: max(var(--page-gutter), calc((100% - var(--content-width)) / 2));
+  left: max(var(--page-gutter), calc((100% - var(--content-width)) / 2));
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(101, 121, 129, 0.28) 12%, rgba(101, 121, 129, 0.28) 88%, transparent);
+  content: "";
+  pointer-events: none;
 }
 
 .section-heading {
@@ -1185,6 +1218,15 @@ p {
   gap: var(--space-8);
 }
 
+.desktop-price-list {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.mobile-price-list {
+  display: none;
+}
+
 .service-group {
   border-top: 3px solid var(--accent);
   padding: clamp(var(--space-6), 4vw, var(--space-12));
@@ -1442,8 +1484,13 @@ p {
 .testimonial-stack {
   position: relative;
   isolation: isolate;
+  width: 100%;
   height: clamp(38rem, 53vw, 48rem);
+  overflow: hidden;
+  border-radius: var(--radius-large);
   perspective: 1500px;
+  touch-action: pan-y;
+  user-select: none;
 }
 
 .testimonial-card {
@@ -1454,13 +1501,14 @@ p {
   max-height: calc(100% - 1rem);
   margin: 0;
   overflow: hidden;
-  cursor: zoom-in;
+  cursor: grab;
   border: 1px solid var(--line);
   border-radius: var(--radius-large);
   background: var(--surface);
   box-shadow: 0 30px 70px rgba(16, 35, 44, 0.24);
   transform-origin: 50% 90%;
   transition: transform 1050ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 850ms cubic-bezier(0.16, 1, 0.3, 1),
     filter 850ms ease, opacity 850ms ease, box-shadow 550ms ease;
   transition-delay: 0ms;
 }
@@ -1521,6 +1569,11 @@ p {
   transform: translate(calc(-50% + var(--stack-x)), calc(-50% + var(--stack-y))) rotate(var(--stack-rotation)) scale(var(--stack-scale));
 }
 
+.js .testimonial-stack.is-dragging .testimonial-card {
+  transition: none;
+  cursor: grabbing;
+}
+
 .testimonial-card img {
   display: block;
   width: 100%;
@@ -1543,26 +1596,11 @@ p {
   }
 }
 
-.testimonial-controls {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--space-8);
-}
-
-.testimonial-controls .button {
-  gap: var(--space-3);
-  padding-inline: var(--space-8);
-  box-shadow: 0 12px 28px rgba(0, 63, 75, 0.24);
-}
-
-.testimonial-controls .button span {
-  font-size: 1.4em;
-  line-height: 1;
-  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.testimonial-controls .button:hover span {
-  transform: rotate(180deg);
+.testimonial-hint {
+  margin: var(--space-4) 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
 }
 
 @media (max-width: 760px) {
@@ -1571,17 +1609,24 @@ p {
   }
 
   .testimonial-card {
-    width: min(84%, 28rem);
+    width: min(80%, 26rem);
   }
 
   .testimonial-card:nth-child(1) {
-    --stack-x: -34px;
-    --stack-rotation: -10deg;
+    --stack-x: -12px;
+    --stack-rotation: -6deg;
+    --stack-scale: 0.76;
   }
 
   .testimonial-card:nth-child(2) {
-    --stack-x: 32px;
-    --stack-rotation: 9deg;
+    --stack-x: 12px;
+    --stack-rotation: 6deg;
+    --stack-scale: 0.82;
+  }
+
+  .testimonial-card:nth-child(3) {
+    --stack-rotation: -1.5deg;
+    --stack-scale: 0.94;
   }
 
   .testimonial-card img {
@@ -1591,8 +1636,7 @@ p {
 
 @media (prefers-reduced-motion: reduce) {
   .testimonial-card,
-  .testimonial-card img,
-  .testimonial-controls .button span {
+  .testimonial-card img {
     transition: none;
   }
 }
@@ -2521,7 +2565,182 @@ p {
   }
 
   .service-list {
-    gap: var(--space-4);
+    gap: 0;
+  }
+
+  .desktop-price-list {
+    display: none;
+  }
+
+  .mobile-price-list {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .mobile-price-group {
+    min-width: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius-large);
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 12px 30px rgba(16, 35, 44, 0.1);
+  }
+
+  .mobile-price-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-3);
+  }
+
+  .mobile-price-heading h3 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  .mobile-price-heading p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .mobile-price-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-medium);
+    background: var(--surface);
+    scrollbar-color: var(--accent) var(--surface-soft);
+    scrollbar-width: thin;
+  }
+
+  .mobile-price-scroll:focus-visible {
+    outline: 3px solid var(--accent-strong);
+    outline-offset: 3px;
+  }
+
+  .mobile-price-table {
+    width: 42rem;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.95rem;
+  }
+
+  .mobile-price-table th,
+  .mobile-price-table td {
+    min-width: 18rem;
+    padding: var(--space-3);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .mobile-price-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 6rem;
+    width: 6rem;
+    background: var(--surface-soft);
+  }
+
+  .mobile-price-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--dark);
+    color: var(--dark-text);
+    font-size: 0.9rem;
+  }
+
+  .mobile-price-table thead th:first-child {
+    z-index: 3;
+    background: var(--dark-raised);
+  }
+
+  .mobile-price-table tbody th {
+    color: var(--text);
+  }
+
+  .mobile-price-table td:last-child,
+  .mobile-price-table th:last-child {
+    border-right: 0;
+  }
+
+  .mobile-price-table tfoot th,
+  .mobile-price-table tfoot td {
+    border-bottom: 0;
+  }
+
+  .mobile-package-rates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .mobile-package-rate {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .mobile-package-rate > span {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .mobile-package-rate strong {
+    color: var(--accent-strong);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .mobile-package-inclusions,
+  .mobile-service-info {
+    margin-top: var(--space-3);
+  }
+
+  .mobile-package-inclusions summary,
+  .mobile-service-info summary {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    color: var(--accent-strong);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  .mobile-package-inclusions ul,
+  .mobile-service-info ul {
+    margin: var(--space-2) 0 0;
+    padding-left: 1.1rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .mobile-package-inclusions li + li,
+  .mobile-service-info li + li {
+    margin-top: var(--space-2);
+  }
+
+  .price-table-empty {
+    color: var(--text-muted);
+  }
+
+  .mobile-price-table tr:last-child th,
+  .mobile-price-table tr:last-child td {
+    border-bottom: 0;
   }
 
   .service-group {

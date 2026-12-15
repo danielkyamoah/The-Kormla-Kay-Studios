@@ -43,7 +43,7 @@
       </nav>
     </header>
 
-    <main id="main">
+    <main id="main" class="home-page">
       <section class="hero page-width reveal" aria-labelledby="hero-title">
         <div class="hero-copy">
           <h1 id="hero-title">Keep the <span class="framed-word">feeling</span> in the frame.</h1>
@@ -129,11 +129,11 @@
       <section class="approach-band reveal" id="about" aria-labelledby="about-title">
         <div class="page-width approach-layout">
           <div>
-            <h2 id="about-title">Made to feel like the day.</h2>
-            <p class="approach-lead">Cinematic in the edit. Documentary in the moments. Told as a story, not a checklist.</p>
-            <a class="text-link" href="/about.html">Get to know Kormla <span aria-hidden="true">↗</span></a>
+            <h2 id="about-title">About Kormla</h2>
+            <p class="approach-lead">Kormla is a Ghanaian visual storytelling studio founded by filmmaker and cinematographer Kelvin Amegbor.</p>
+            <a class="text-link" href="/about.html">Read Kormla’s story <span aria-hidden="true">↗</span></a>
           </div>
-          <p>From the first arrival to the last dance, coverage is planned around the shape of the event. The studio’s style moves between considered frames and the unscripted parts worth keeping.</p>
+          <p>Kormla creates films and photographs with an intentional, documentary eye, preserving the people, voices and small moments that give each occasion meaning.</p>
         </div>
       </section>
 
@@ -143,7 +143,7 @@
           <p>Notes from people who have trusted the studio with their day.</p>
         </div>
         <div class="testimonial-stack-wrap">
-          <div class="testimonial-stack" id="testimonial-stack" aria-label="Client testimonial images">
+          <div class="testimonial-stack" id="testimonial-stack" role="region" aria-roledescription="carousel" aria-label="Client testimonials. Use arrow keys, swipe, or drag to browse; click a card to view it full size." tabindex="0">
             <figure class="testimonial-card reveal-item" data-image-viewer-trigger role="button" tabindex="0" aria-label="Open the first client testimonial full size">
               <img src="/images/testimonials/testimonial-01.jpg" alt="Client message praising the finished video and the care put into the work" width="1169" height="810" loading="lazy" decoding="async">
             </figure>
@@ -154,12 +154,8 @@
               <img src="/images/testimonials/testimonial-03.jpg" alt="Client messages complimenting the studio’s photography work" width="1170" height="1721" loading="lazy" decoding="async">
             </figure>
           </div>
-          <div class="testimonial-controls">
-            <button class="button button-light" id="testimonial-next" type="button" aria-controls="testimonial-stack">
-              Bring next card forward <span aria-hidden="true">↻</span>
-            </button>
-            <span class="visually-hidden" id="testimonial-stack-status" aria-live="polite">Showing client message 3 of 3</span>
-          </div>
+          <p class="testimonial-hint">Swipe or drag to browse, or use the arrow keys. Tap or click a card to view it full size.</p>
+          <span class="visually-hidden" id="testimonial-stack-status" aria-live="polite">Showing client message 3 of 3</span>
         </div>
       </section>
 
