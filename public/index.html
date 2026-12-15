@@ -73,11 +73,20 @@
       <section class="section page-width work-section reveal" id="work" aria-labelledby="work-title">
         <div class="section-heading">
           <h2 id="work-title">Selected work</h2>
-          <p>A few photographs and frames from the studio’s recent work. The wider collection is on Instagram.</p>
+          <p>Choose a category to explore a few photographs and frames from the studio’s work.</p>
         </div>
-        <div class="featured-work" id="featured-work" aria-live="polite">
-          <p class="empty-message">A short selection will appear here. The wider collection is on Instagram.</p>
+        <div class="featured-category-filters" id="featured-filters" role="group" aria-label="Filter selected work"></div>
+        <div class="featured-carousel" role="region" aria-roledescription="carousel" aria-label="Selected work photographs">
+          <button class="carousel-arrow" id="featured-previous" type="button" aria-label="Show previous image">‹</button>
+          <div class="featured-carousel-viewport" tabindex="0" aria-label="Selected work images. Use the left and right arrow keys to browse.">
+            <div class="featured-work" id="featured-work" aria-live="off">
+              <p class="empty-message">A short selection will appear here. The wider collection is on Instagram.</p>
+            </div>
+          </div>
+          <button class="carousel-arrow" id="featured-next" type="button" aria-label="Show next image">›</button>
         </div>
+        <p class="carousel-status visually-hidden" id="featured-carousel-status" aria-live="polite"></p>
+        <p class="featured-reel-link" id="featured-reel-link" aria-live="polite"></p>
         <div class="work-actions">
           <a class="button button-outline portfolio-preview-link" href="/portfolio.html">View the full portfolio</a>
           <a class="button button-light" href="https://www.instagram.com/kormlakay/" target="_blank" rel="noopener noreferrer">View the work on Instagram</a>

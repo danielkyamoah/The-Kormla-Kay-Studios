@@ -299,7 +299,6 @@
             }
           ],
           "inclusions": [
-      
             "3-minute highlight video",
             "Drone coverage",
             "60-minute video",
@@ -351,5 +350,166 @@
       ]
     }
   ],
-  "portfolio": []
+  "portfolio": [
+    {
+      "id": "corporate-01",
+      "title": "Corporate conference panel",
+      "alt": "Speakers sit on stage during a corporate conference",
+      "category": "corporate",
+      "fileName": "corporate-01.jpg",
+      "url": "/assets/portfolio-web/corporate-01.jpg",
+      "featured": true,
+      "bundled": true
+    },
+    {
+      "id": "corporate-02",
+      "title": "Event arrival",
+      "alt": "A guest walks through an illuminated corporate event entrance",
+      "category": "corporate",
+      "fileName": "corporate-02.jpg",
+      "url": "/assets/portfolio-web/corporate-02.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "corporate-04",
+      "title": "Conference speaker",
+      "alt": "A speaker presents at a corporate event",
+      "category": "corporate",
+      "fileName": "corporate-04.jpg",
+      "url": "/assets/portfolio-web/corporate-04.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "corporate-05",
+      "title": "Corporate award presentation",
+      "alt": "An award is presented on stage at a corporate event",
+      "category": "corporate",
+      "fileName": "corporate-05.jpg",
+      "url": "/assets/portfolio-web/corporate-05.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "funeral-01",
+      "title": "Mourners together",
+      "alt": "Mourners gather together at a funeral service",
+      "category": "funeral",
+      "fileName": "funeral-01.jpg",
+      "url": "/assets/portfolio-web/funeral-01.jpg",
+      "featured": true,
+      "bundled": true
+    },
+    {
+      "id": "funeral-06",
+      "title": "Pallbearers at the service",
+      "alt": "Pallbearers carry a casket during the funeral service",
+      "category": "funeral",
+      "fileName": "funeral-06.jpg",
+      "url": "/assets/portfolio-web/funeral-06.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "funeral-07",
+      "title": "Memorial procession",
+      "alt": "A casket is carried through an outdoor memorial gathering",
+      "category": "funeral",
+      "fileName": "funeral-07.jpg",
+      "url": "/assets/portfolio-web/funeral-07.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "funeral-08",
+      "title": "Funeral procession",
+      "alt": "Family and guests walk in a funeral procession",
+      "category": "funeral",
+      "fileName": "funeral-08.jpg",
+      "url": "/assets/portfolio-web/funeral-08.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "others-01",
+      "title": "Live music performance",
+      "alt": "A singer performs under colorful event lights",
+      "category": "other",
+      "fileName": "others-01.jpg",
+      "url": "/assets/portfolio-web/others-01.jpg",
+      "featured": true,
+      "bundled": true
+    },
+    {
+      "id": "others-02",
+      "title": "Lifestyle portrait",
+      "alt": "A person poses outdoors in a lifestyle portrait",
+      "category": "other",
+      "fileName": "others-02.jpg",
+      "url": "/assets/portfolio-web/others-02.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "others-03",
+      "title": "Community celebration",
+      "alt": "Guests celebrate together at a lively event",
+      "category": "other",
+      "fileName": "others-03.jpg",
+      "url": "/assets/portfolio-web/others-03.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "others-06",
+      "title": "Family celebration",
+      "alt": "Family and guests celebrate together at an occasion",
+      "category": "other",
+      "fileName": "others-06.jpg",
+      "url": "/assets/portfolio-web/others-06.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "wedding-01",
+      "title": "Wedding party",
+      "alt": "A wedding party gathers together in colorful traditional attire",
+      "category": "wedding",
+      "fileName": "wedding-01.jpg",
+      "url": "/assets/portfolio-web/wedding-01.jpg",
+      "featured": true,
+      "bundled": true
+    },
+    {
+      "id": "wedding-03",
+      "title": "Wedding gifts",
+      "alt": "Wedding gifts arranged on the lawn",
+      "category": "wedding",
+      "fileName": "wedding-03.jpg",
+      "url": "/assets/portfolio-web/wedding-03.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "wedding-04",
+      "title": "Bride at the venue",
+      "alt": "A bride poses on the stairs at the wedding venue",
+      "category": "wedding",
+      "fileName": "wedding-04.jpg",
+      "url": "/assets/portfolio-web/wedding-04.jpg",
+      "featured": false,
+      "bundled": true
+    },
+    {
+      "id": "wedding-05",
+      "title": "Wedding ring detail",
+      "alt": "A wedding ring and affectionate embrace captured close up",
+      "category": "wedding",
+      "fileName": "wedding-05.jpg",
+      "url": "/assets/portfolio-web/wedding-05.jpg",
+      "featured": false,
+      "bundled": true
+    }
+  ]
 }

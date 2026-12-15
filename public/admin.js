@@ -89,7 +89,7 @@ function renderGallery(images) {
         <h3>${escapeHTML(image.title)}</h3>
         <p>${escapeHTML(image.category)}</p>
         ${image.featured ? `<p>Featured on home page</p>` : ""}
-        <button class="button button-outline delete-image" type="button" data-image-id="${escapeHTML(image.id)}">Remove image</button>
+        ${image.bundled ? `<p>Included with the website</p>` : `<button class="button button-outline delete-image" type="button" data-image-id="${escapeHTML(image.id)}">Remove image</button>`}
       </div>
     </article>`).join("");
 }

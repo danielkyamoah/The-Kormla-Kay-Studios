@@ -392,7 +392,8 @@ function createApp(options = {}) {
     }
 
     try {
-      return response.json({ ...content, portfolio: await supabaseStorage.list() });
+      const uploadedPortfolio = await supabaseStorage.list();
+      return response.json({ ...content, portfolio: [...content.portfolio, ...uploadedPortfolio] });
     } catch (error) {
       console.error("Supabase portfolio metadata could not be loaded:", error);
       return response.json({
