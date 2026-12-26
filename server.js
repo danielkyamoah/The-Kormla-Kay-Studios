@@ -2,6 +2,7 @@ const crypto = require("node:crypto");
 const fsSync = require("node:fs");
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { listTestimonialImages } = require("./testimonial-images");
 const express = require("express");
 const multer = require("multer");
 
@@ -383,6 +384,14 @@ function createApp(options = {}) {
         return callback(Object.assign(new Error("Upload a JPEG, PNG or WebP image."), { status: 415 }));
       }
       callback(null, true);
+    }
+  });
+
+  app.get("/api/testimonials", async (request, response, next) => {
+    try {
+      return response.json(await listTestimonialImages(publicDir));
+    } catch (error) {
+      return next(error);
     }
   });
 

@@ -11,19 +11,71 @@ let currentFeaturedCategory = "all";
 let allFeaturedImages = [];
 const testimonialStack = document.querySelector("#testimonial-stack");
 const testimonialStackStatus = document.querySelector("#testimonial-stack-status");
-let testimonialFrontIndex = 2;
 let testimonialPointer = null;
 let suppressTestimonialClick = false;
 
+function syncTestimonialStack() {
+  if (!testimonialStack) return;
+  const cards = [...testimonialStack.children];
+  cards.forEach((card, index) => {
+    const hidden = index < cards.length - 3;
+    card.setAttribute("aria-hidden", String(hidden));
+    card.tabIndex = hidden ? -1 : 0;
+  });
+  const front = cards.at(-1);
+  if (front && testimonialStackStatus) {
+    testimonialStackStatus.textContent = `Showing client message ${Number(front.dataset.testimonialIndex) + 1} of ${cards.length}`;
+  }
+}
+
+async function loadTestimonials() {
+  if (!testimonialStack) return;
+  const originals = [...testimonialStack.children];
+  originals.forEach((card, index) => { card.dataset.testimonialIndex = index; });
+  syncTestimonialStack();
+  try {
+    let response = await fetch("/api/testimonials");
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
+      response = await fetch("/images/testimonials/manifest.json");
+    }
+    if (!response.ok) throw new Error("Testimonials unavailable");
+    const images = await response.json();
+    if (!Array.isArray(images) || !images.length) return;
+    const cards = images.map((src, index) => {
+      const existing = originals.find((card) => card.querySelector("img")?.getAttribute("src") === src);
+      const card = existing ? existing.cloneNode(true) : document.createElement("figure");
+      if (!existing) {
+        card.className = "testimonial-card reveal-item";
+        card.setAttribute("data-image-viewer-trigger", "");
+        card.setAttribute("role", "button");
+        const image = document.createElement("img");
+        image.src = src;
+        image.alt = `Client testimonial ${index + 1}`;
+        image.loading = "lazy";
+        image.decoding = "async";
+        card.append(image);
+      }
+      card.dataset.testimonialIndex = index;
+      card.setAttribute("aria-label", `Open client testimonial ${index + 1} full size`);
+      return card;
+    });
+    testimonialStack.replaceChildren(...cards);
+    syncTestimonialStack();
+    observeReveals(testimonialStack);
+  } catch {
+    // Keep the original cards available if the listing cannot be loaded.
+  }
+}
+
 function moveTestimonialStack(direction) {
-  if (!testimonialStack?.children.length) return;
+  if (!testimonialStack || testimonialStack.children.length < 2) return;
+  [...testimonialStack.children].forEach((card) => card.classList.add("is-visible"));
   if (direction > 0) {
     testimonialStack.append(testimonialStack.firstElementChild);
   } else {
     testimonialStack.prepend(testimonialStack.lastElementChild);
   }
-  testimonialFrontIndex = (testimonialFrontIndex + direction + testimonialStack.children.length) % testimonialStack.children.length;
-  testimonialStackStatus.textContent = `Showing client message ${testimonialFrontIndex + 1} of ${testimonialStack.children.length}`;
+  syncTestimonialStack();
 }
 
 if (testimonialStack) {
@@ -462,4 +514,5 @@ async function loadSite() {
 }
 
 document.documentElement.classList.add("js");
+loadTestimonials();
 loadSite();

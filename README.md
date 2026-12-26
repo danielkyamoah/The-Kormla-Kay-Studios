@@ -12,6 +12,26 @@ A Node.js and Express website for the Kormla Kay Studios, a Ghana-based filmmaki
 
 The occasions index covers weddings, funerals, birthdays, commercials, lifestyle videos, summits, conferences, expos and exhibitions, dinner events, music shows, and documentaries. It is a static, responsive layout, not a carousel. The shared navigation has an animated mobile menu and stays sticky while scrolling. Home-page sections use progressive reveal animations; the services and prices stay visible while scrolling. Content remains visible if JavaScript or the content API is unavailable. The site currently has no client testimonials or portfolio photographs. Add a short genuine selection through the admin page so Supabase can store it. Visitors can see the wider collection on Instagram. No client names, quotes or sample work have been invented.
 
+## Preview locally in VS Code
+
+You can view changes in your browser before committing or pushing to GitHub.
+
+1. Open the project folder in VS Code. The correct folder contains `package.json`, `server.js` and `public`.
+2. Open **Terminal → New Terminal**. On Windows, PowerShell works well.
+3. Install Node.js 20 or newer if it is not already installed. After installing it, reopen VS Code so the terminal can find it.
+4. Run `npm install` the first time you open the project, or after dependencies change.
+5. Follow the environment setup in **Run locally** below, then run `npm start`.
+6. Keep the terminal running and open **http://localhost:3000** in your browser. The admin page is **http://localhost:3000/admin.html**.
+7. Save your edits in VS Code and refresh the browser. For server or startup changes, stop the server with **Ctrl+C** and run `npm start` again.
+
+### If the preview does not open
+
+- If `npm` is not recognized, check that Node.js is installed and reopen VS Code.
+- If PowerShell cannot find `package.json`, open the folder containing that file in VS Code and start a new terminal there.
+- If port 3000 is already in use, stop the other local server or choose another port using the `PORT` environment variable in the terminal, then open the address printed by the server.
+- If you see a blank page or missing content, check the terminal for startup errors and refresh the page. Use the Express address above rather than opening an HTML file directly or using Live Server, since the site also needs the API.
+- New testimonial images in `public/images/testimonials/` are discovered by the running server. Refresh the page after adding them. Hosted copies need a new deployment to include the files.
+
 ## Run locally
 
 Use Node.js 20 or newer. From PowerShell:

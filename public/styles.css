@@ -1539,7 +1539,11 @@ a.approach-story-link:not(.button):not(.wordmark):not(.footer-links a):focus-vis
   outline-offset: 4px;
 }
 
-.testimonial-card:nth-child(1) {
+.testimonial-card:nth-last-child(n+4) {
+  display: none;
+}
+
+.testimonial-card:nth-last-child(3) {
   --stack-x: -76px;
   --stack-y: 28px;
   --stack-rotation: -14deg;
@@ -1547,7 +1551,7 @@ a.approach-story-link:not(.button):not(.wordmark):not(.footer-links a):focus-vis
   z-index: 1;
 }
 
-.testimonial-card:nth-child(2) {
+.testimonial-card:nth-last-child(2) {
   --stack-x: 68px;
   --stack-y: 14px;
   --stack-rotation: 12deg;
@@ -1555,7 +1559,7 @@ a.approach-story-link:not(.button):not(.wordmark):not(.footer-links a):focus-vis
   z-index: 2;
 }
 
-.testimonial-card:nth-child(3) {
+.testimonial-card:last-child {
   --stack-x: 0px;
   --stack-y: -8px;
   --stack-rotation: -2deg;
@@ -1575,11 +1579,11 @@ a.approach-story-link:not(.button):not(.wordmark):not(.footer-links a):focus-vis
   will-change: opacity, transform, filter, z-index;
 }
 
-.js .testimonial-card.reveal-item:nth-child(2) {
+.js .testimonial-card.reveal-item:nth-last-child(2) {
   transition-delay: 140ms;
 }
 
-.js .testimonial-card.reveal-item:nth-child(3) {
+.js .testimonial-card.reveal-item:last-child {
   transition-delay: 280ms;
 }
 
@@ -1632,19 +1636,19 @@ a.approach-story-link:not(.button):not(.wordmark):not(.footer-links a):focus-vis
     width: min(80%, 26rem);
   }
 
-  .testimonial-card:nth-child(1) {
+  .testimonial-card:nth-last-child(3) {
     --stack-x: -12px;
     --stack-rotation: -6deg;
     --stack-scale: 0.76;
   }
 
-  .testimonial-card:nth-child(2) {
+  .testimonial-card:nth-last-child(2) {
     --stack-x: 12px;
     --stack-rotation: 6deg;
     --stack-scale: 0.82;
   }
 
-  .testimonial-card:nth-child(3) {
+  .testimonial-card:last-child {
     --stack-rotation: -1.5deg;
     --stack-scale: 0.94;
   }

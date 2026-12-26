@@ -7,6 +7,8 @@
     "node": ">=20"
   },
   "scripts": {
+    "build": "node build-testimonials.js",
+    "prestart": "node build-testimonials.js",
     "start": "node server.js",
     "test": "node --test"
   },
